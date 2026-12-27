@@ -4988,6 +4988,15 @@
   body button.sheet-grabber,body .dock button{
     background:transparent;box-shadow:none;
     -webkit-backdrop-filter:none;backdrop-filter:none}
+  /* grabber must outrank the generic button[class] frost/solid rules
+     above, or its 110x36 hit area paints as a white rectangle on the
+     drawer in every light/dark x liquid/frosted/off combination */
+  body:not(.glass-off) .sheet.course-detail button.sheet-grabber[class],
+  body.glass-off .sheet.course-detail button.sheet-grabber[class],
+  body.light:not(.glass-off) .sheet.course-detail button.sheet-grabber[class],
+  body.light.glass-off .sheet.course-detail button.sheet-grabber[class]{
+    background:transparent;box-shadow:none;border:0;
+    -webkit-backdrop-filter:none;backdrop-filter:none}
   body button.todo-check,body button.fr-mark,
   body .dots button,body button.course-swatch{
     box-shadow:none;
@@ -6471,7 +6480,8 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
      'niguang_imported_courses':
        {semester, semesterCode, currentWeek, semesterStart(第1周周一),
         count, courses:[{name,teacher,room,className,weekday:1-7,
-        startSection,endSection,weekNums:[...],weeks}]}
+        startSection,endSection,weekNums:[...],weeks,
+        contentByWeek:{周次:授课内容}(仅广工有)}]}
      有导入数据就整学期按 weekNums 过滤渲染（第1周到最后一周都能翻），
      没有导入数据就是空课表，提示点导入登录导入，不放示例课。每列日期都由 semesterStart
      真实推算，今天高亮认真实今天，不再写死星期几。 */
@@ -6568,6 +6578,15 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
   function colorForName(name){
     var h=0;for(var i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))>>>0;
     return coursePalette[h%coursePalette.length]}
+  /* 广工授课内容按周 {周次:内容}; 手动课/长理课没有此数据 */
+  function normalizeContentByWeek(v){
+    if(!v||typeof v!=='object'||Array.isArray(v))return undefined;
+    var out={},found=false;
+    Object.keys(v).forEach(function(k){
+      var w=Math.round(Number(k));
+      var text=typeof v[k]==='string'?v[k].trim():'';
+      if(w>=1&&w<=40&&text){out[w]=text;found=true}});
+    return found?out:undefined}
   function mapImportedCourses(list){
     return list.map(function(c){
       if(!c||typeof c!=='object')return null;
@@ -6587,6 +6606,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
         teacher:String(c.teacher||'').trim(),
         className:String(c.className||'').trim(),
         weeks:weeks||formatWeekNums(weekNums),weekNums:weekNums,
+        contentByWeek:normalizeContentByWeek(c.contentByWeek),
         cls:colorForName(name),imported:true};
     }).filter(Boolean)}
   var MANUAL_COURSES_KEY=scopedKey('nigang-campus:manual-courses');
@@ -6621,6 +6641,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       courses=mapped;
       importedMeta={semester:String(data.semester||'').trim(),
         semesterCode:String(data.semesterCode||'').trim(),
+        debug:String(data.debug||'').trim(),
         count:Number(data.count)>0?Number(data.count):mapped.length};
       var cw=Math.round(Number(data.currentWeek));
       var start=parseDateOnly(data.semesterStart);
@@ -6810,7 +6831,12 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
           +'每周仅显示当周课程。'
         :'尚未导入课表，当前显示手动添加的课程；点击导入，在应用内登录后导入整学期课表。')
       +(isEmpty?'':'左右滑换周，点课程块看详情，长按空格加课。')
-      +(!isEmpty&&!weekCourses.length?'这一周没课。':'');
+      +(!isEmpty&&!weekCourses.length?'这一周没课。':'')
+      /* 广工导入后全部课程均无授课内容时显示字段名诊断, 便于截图回报;
+         有任意一门课带内容就不打扰 */
+      +((schoolId==='gdut'&&importedMeta&&importedMeta.debug
+          &&!courses.some(function(c){return c.contentByWeek}))
+        ?'授课内容未获取，诊断：'+importedMeta.debug+'。':'');
     var html='<div class="month">'+(mon.getMonth()+1)+'月</div>';
     if(weekOfDate(today)===currentWeek&&todayIdx<visibleDays)
       html+='<div class="today-col" aria-hidden="true" style="grid-column:'
@@ -9765,6 +9791,9 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     return '周'+dowNames[c.day]+' · 第'+c.start+(c.end>c.start?' - '+c.end:'')+'节'
       +' · '+periodTimes[c.start-1][0]+' - '+periodTimes[c.end-1][1]}
   function courseDetailHTML(c){
+    var weekContent=(c.contentByWeek
+      &&typeof c.contentByWeek[currentWeek]==='string')
+      ?c.contentByWeek[currentWeek].trim():'';
     var tag=c.custom?'<span class="pill-tag dim course-tag">自己添加</span>'
       :(c.modified?'<span class="pill-tag dim course-tag">已修改</span>'
       :(c.imported?'<span class="pill-tag dim course-tag">已导入</span>'
@@ -9785,6 +9814,9 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       +(c.teacher?esc(c.teacher):'<span class="muted">教师未填写</span>')+'</span></div>'
       +(c.className?'<div class="course-row">'+courseIcon('note')
         +'<span>班级：'+esc(c.className)+'</span></div>':'')
+      +(weekContent?'<div class="course-row">'+courseIcon('note')
+        +'<span>授课内容：'+esc(weekContent)
+        +'</span></div>':'')
       +(c.remark?'<div class="course-row">'+courseIcon('note')
         +'<span>备注：'+esc(c.remark)+'</span></div>':'')
       +'<div class="course-row course-note-row">'+courseIcon('note')
@@ -10503,7 +10535,13 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     about:{title:'关于我们',body:function(){return items([
       ['小满','校园聚合APP。'],
       ['版本',(function(){try{if(window.AndroidImport&&AndroidImport.getVersionName)return 'v'+AndroidImport.getVersionName()}catch(e){}return 'v1.0.4'})()]
-    ])+'<button type="button" class="primary" id="checkUpdateBtn">检查更新</button>'
+    ])+'<div class="opt-card glass" style="margin-top:12px">'
+      +'<button type="button" class="switch-row glass-switch-row"'
+      +' id="autoUpdateSwitch" role="switch" aria-checked="'
+      +(autoUpdateEnabled()?'true':'false')+'">'
+      +'<span>自动检测更新</span>'
+      +'<span class="track-sw" aria-hidden="true"></span></button></div>'
+      +'<button type="button" class="primary" id="checkUpdateBtn">检查更新</button>'
       +'<p class="update-status" id="updateStatus" role="status"></p>'}},
     update:{title:'发现新版本',body:function(){
       var u=updateInfo||{};
@@ -10515,7 +10553,9 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
         +'<i id="updateProgressBar"></i></div>'
         +'<p class="update-status" id="updateDlStatus" role="status"></p>'
         +'<button type="button" class="primary" id="downloadUpdateBtn">'
-        +'下载并安装</button>'}},
+        +'下载并安装</button>'
+        +'<button type="button" class="avatar-reset" id="ignoreUpdateBtn">'
+        +'忽略此版本</button>'}},
     feedback:{title:'意见反馈',body:function(){
       return feedbackSheetHTML()}},
     terms:{title:'服务条款',body:function(){return items([
@@ -10661,6 +10701,20 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
 
   /* ---------- 应用内更新（GitHub Releases） ---------- */
   var updateInfo=null,updateChecking=false;
+  var IGNORED_UPDATE_KEY='nigang-campus:ignored-update';
+  var AUTO_UPDATE_KEY='nigang-campus:auto-update';
+  function autoUpdateEnabled(){
+    try{return window.localStorage.getItem(AUTO_UPDATE_KEY)!=='0'}
+    catch(e){return true}}
+  function ignoredUpdate(){
+    try{return JSON.parse(
+      window.localStorage.getItem(IGNORED_UPDATE_KEY)||'null')}
+    catch(e){return null}}
+  function isIgnoredUpdate(d){
+    var ig=ignoredUpdate();if(!ig||!d)return false;
+    if(ig.versionCode>0&&d.versionCode>0)
+      return ig.versionCode>=d.versionCode;
+    return !!ig.versionName&&ig.versionName===d.versionName}
   function updateHasBridge(){
     return !!(window.AndroidImport&&AndroidImport.checkUpdate)}
   function currentVersionLabel(){
@@ -10688,8 +10742,22 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
         setUpdateStatus('检查更新失败，请检查网络后重试。');
         showToast('检查更新失败，请检查网络后重试')}})}
   function bindAboutSheet(){
+    var sw=document.getElementById('autoUpdateSwitch');
+    if(sw)sw.addEventListener('click',function(){
+      var on=!autoUpdateEnabled();
+      try{window.localStorage.setItem(AUTO_UPDATE_KEY,on?'1':'0')}
+      catch(e){}
+      sw.setAttribute('aria-checked',on?'true':'false');
+      showToast(on?'自动检测更新已开启':'自动检测更新已关闭')});
     bindCheckUpdateBtn(document.getElementById('checkUpdateBtn'))}
   function bindUpdateSheet(){
+    var igBtn=document.getElementById('ignoreUpdateBtn');
+    if(igBtn)igBtn.addEventListener('click',function(){
+      var u=updateInfo||{};
+      try{window.localStorage.setItem(IGNORED_UPDATE_KEY,
+        JSON.stringify({versionName:u.versionName||'',
+          versionCode:u.versionCode||0}))}catch(e){}
+      closeSheet();showToast('已忽略此版本')});
     var btn=document.getElementById('downloadUpdateBtn');
     if(!btn)return;
     btn.addEventListener('click',function(){
@@ -10713,6 +10781,8 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       if(b){b.disabled=false;b.textContent='检查更新'}});
     if(d.status==='new'){
       updateInfo=d;
+      /* 已忽略的版本/关闭自动检测时静默检查不弹窗；手动照常 */
+      if(!d.manual&&(!autoUpdateEnabled()||isIgnoredUpdate(d)))return;
       setUpdateStatus('发现新版本 v'+(d.versionName||'')+'。');
       openSheet('update');
     }else if(d.manual){
@@ -10749,7 +10819,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
   /* 启动静默检查：有新版才弹窗，无新版/失败不打扰 */
   setTimeout(function(){
     try{
-      if(window.AndroidImport
+      if(autoUpdateEnabled()&&window.AndroidImport
           &&AndroidImport.checkUpdateSilent)
         AndroidImport.checkUpdateSilent();
     }catch(e){}
