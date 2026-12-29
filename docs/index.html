@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="xiaoman-ui-version" content="202612291318" />
+<meta name="xiaoman-ui-version" content="202612291319" />
 <meta name="xiaoman-min-native" content="102" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -5487,6 +5487,72 @@
     background:var(--accent);transition:width .25s linear}
   .update-status{margin-top:10px;font-size:13px;color:var(--ink-2);
     text-align:center}
+
+  /* ---- 动效一批 (2026-12-29): 交错入场/弹性按压/状态过渡/抽屉曲线 ----
+     纯界面层, 可热更新; 不动液态玻璃与 Dock 材质, 二级菜单不改高透,
+     不碰滚动与编辑拖拽逻辑。 */
+  /* 1) 聚合页卡片交错入场: 依次浮现, 模糊到清晰, 轻弹簧落位。
+     fill 只用 backwards: 动画结束即交还 transform, 拖拽/按压不受影响;
+     编辑模式关掉入场, 免得和抖动/拖动打架。 */
+  @keyframes homeStagger{
+    from{opacity:0;transform:translateY(16px) scale(.985);filter:blur(6px)}
+    60%{filter:blur(0)}
+    to{opacity:1;transform:none;filter:none}}
+  #page-home.active .home-grid .home-item{
+    animation:homeStagger .55s cubic-bezier(.22,1.18,.36,1) backwards}
+  #page-home.active .home-grid .home-item:nth-child(2){animation-delay:.04s}
+  #page-home.active .home-grid .home-item:nth-child(3){animation-delay:.08s}
+  #page-home.active .home-grid .home-item:nth-child(4){animation-delay:.12s}
+  #page-home.active .home-grid .home-item:nth-child(5){animation-delay:.16s}
+  #page-home.active .home-grid .home-item:nth-child(6){animation-delay:.20s}
+  #page-home.active .home-grid .home-item:nth-child(7){animation-delay:.24s}
+  #page-home.active .home-grid .home-item:nth-child(8){animation-delay:.28s}
+  #page-home.active .home-grid .home-item:nth-child(n+9){animation-delay:.32s}
+  #page-home.editing .home-grid .home-item,
+  body.home-editing .home-grid .home-item{animation:none}
+  /* 2) 按钮弹性按压: 按下快压 (.09s), 松手弹簧回弹带一点过冲, 克制不果冻 */
+  .feat button,.menu button,.room,.subj .row,.opt-row,.chip,
+  .weeks button,.back,.done-btn,.primary-btn,.danger,.sheet .primary,
+  .update,.dock button,.dots button,.block,.sheet .close,.subpage .close{
+    transition:transform .34s cubic-bezier(.34,1.56,.64,1),
+      background .25s,color .2s,opacity .25s}
+  .feat button:active,.menu button:active,.room:active,.subj .row:active,
+  .opt-row:active,.chip:active,.weeks button:active,.back:active,
+  .done-btn:active,.primary-btn:active,.danger:active,.sheet .primary:active,
+  .update:active,.dock button:active,.dots button:active,.block:active,
+  .sheet .close:active,.subpage .close:active{
+    transition:transform .09s ease-out,background .15s,color .15s,opacity .15s}
+  /* 3) 状态平滑过渡: 开关/选中/状态签不硬切 */
+  .track-sw{transition:background .35s ease}
+  .track-sw::after{transition:transform .38s cubic-bezier(.34,1.45,.4,1),
+    width .25s cubic-bezier(.34,1.3,.4,1)}
+  .switch-row:active .track-sw::after{width:32px}
+  .switch-row[aria-checked="true"]:active .track-sw::after{
+    transform:translateX(14px)}
+  .chip,.weeks button,.opt-row,.pill-tag,.tag{
+    transition:background .3s ease,color .25s ease,
+      transform .34s cubic-bezier(.34,1.56,.64,1),opacity .25s ease}
+  button:disabled{transition:opacity .3s ease}
+  /* 4) 二级菜单抽屉流体展开: 高阻尼非线性, 起步利落、落位绵长, 不过冲;
+     材质/透明度一概不动, 只换曲线与时长。 */
+  .sheet,.page.subpage{
+    transition:transform .52s cubic-bezier(.22,.92,.26,1)}
+  .page.subpage{
+    transition:transform .52s cubic-bezier(.22,.92,.26,1),
+      visibility 0s linear .52s}
+  .page.subpage.active{
+    transition:transform .52s cubic-bezier(.22,.92,.26,1),visibility 0s}
+  .scrim{transition:opacity .4s ease}
+  /* 减少动态效果: 入场/弹性/抽屉一律收成近乎直达 */
+  @media (prefers-reduced-motion:reduce){
+    #page-home.active .home-grid .home-item{animation:none}
+    .sheet,.page.subpage,.page.subpage.active,.scrim,.toast,
+    .feat button,.menu button,.room,.subj .row,.opt-row,.chip,
+    .weeks button,.back,.done-btn,.primary-btn,.danger,.sheet .primary,
+    .update,.dock button,.dots button,.block,.sheet .close,.subpage .close,
+    .track-sw,.track-sw::after,.pill-tag,.tag{
+      transition-duration:.01s!important;transition-delay:0s!important}
+  }
 </style>
 </head>
 <body class="glass-liquid on-home" data-font="serif">
