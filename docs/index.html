@@ -2984,7 +2984,7 @@
     display:none}
 
   /* ---- every button: Gaussian-blur frosted glass, no 3D ----
-     One material for all of them — 编辑主页, 待办全部, 金句刷新,
+     One material for all of them — 编辑聚合, 待办全部, 金句刷新,
      新建便签 (+ and the sheet primary), 番茄开始/重置/预设,
      显示周六日开关, chips, 返回, 关闭, 课程操作, 功能卡 and the
      rest: flat translucent fill (identity tint kept where a
@@ -3213,7 +3213,7 @@
     stroke-linejoin:round}
 
   /* ---- 手动添加待办 ----
-     待办作业没连课程平台，就是个手动待办清单：主页待办卡
+     待办作业没连课程平台，就是个手动待办清单：聚合待办卡
      右上角一个小 ＋ 圆钮，待办页底部一颗悬浮的
      「＋ 添加待办」胶囊，都打开同一个添加弹层。
      自己加的保存在本机（见 homework 脚本）。 */
@@ -3977,7 +3977,7 @@
      Every check on the site draws the same rounded mark —
      one SVG path, thick stroke, round caps and joins — at
      the largest size its seat allows. The appearance checks
-     were sharp text ticks （启动页's 主页 row and every other
+     were sharp text ticks （启动页's 聚合 row and every other
      option row — 主题模式 / 底栏悬浮 / 液态玻璃 / 字体 included —
      at 17px in accent, the 主题色彩 dot's at 16px in white,
      the course-colour swatch's likewise); all are now the
@@ -5431,7 +5431,7 @@
   body .fr-mark.ke{background:#4a7fc9}
   body .fr-mark.kao{background:#dd5468}
   body .fr-mark.jie{background:#8577c4}
-  /* 横滑芯片行边缘渐隐: 和主页顶部课程滚动同款 mask,
+  /* 横滑芯片行边缘渐隐: 和聚合顶部课程滚动同款 mask,
      --fade-l/--fade-r 由脚本按滚动位置写入(0-28px),
      滑到头对应侧渐隐宽度归零; 不溢出时两侧都为 0 */
   .fr-scroll:not(#ntChannelRow),.weeks{
@@ -5537,9 +5537,9 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
           <span class="strip-lb"><span id="stripNextLb">下一节课</span><span id="stripRoom"></span></span>
         </span>
       </div>
-      <button class="home-edit-btn glass primary" id="homeEditBtn" type="button" aria-pressed="false" aria-label="编辑主页" title="编辑主页">
+      <button class="home-edit-btn glass primary" id="homeEditBtn" type="button" aria-pressed="false" aria-label="编辑聚合" title="编辑聚合">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5Z"/></svg>
-        <span id="homeEditBtnText">编辑主页</span>
+        <span id="homeEditBtnText">编辑聚合</span>
       </button>
     </div>
   </header>
@@ -5576,8 +5576,8 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     </section>
   </main>
 
-  <!-- 主页 -->
-  <main class="page active" id="page-home" aria-label="主页">
+  <!-- 聚合 -->
+  <main class="page active" id="page-home" aria-label="聚合">
     <div class="home-edit-bar" id="homeEditBar">
       <span class="home-edit-hint" id="homeEditHint" hidden>按住组件拖动换位，点右上角 − 删除</span>
       <button class="home-edit-btn glass" id="homeResetBtn" type="button" hidden>恢复默认</button>
@@ -5597,7 +5597,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     </section>
     <section class="card glass home-tray" id="homeTray" hidden aria-label="添加组件">
       <h2>添加组件</h2>
-      <p class="hint" id="homeTrayHint">点击后添加到主页顶部；考试倒计时、番茄钟等组件可在此选择。</p>
+      <p class="hint" id="homeTrayHint">点击后添加到聚合顶部；考试倒计时、番茄钟等组件可在此选择。</p>
       <div class="home-tray-chips" id="homeTrayChips"></div>
     </section>
     <section class="glass quote-card" aria-label="每日金句">
@@ -5727,8 +5727,8 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       <span class="w-sub" id="wGpaSub">尚未同步成绩</span>
     </section>
     <section class="card glass home-empty" id="homeEmpty" hidden>
-      <b>主页空了</b>
-      <span>主页暂无组件。点击「编辑主页」在上方添加，或恢复默认布局。</span>
+      <b>聚合空了</b>
+      <span>聚合暂无组件。点击「编辑聚合」在上方添加，或恢复默认布局。</span>
       <button type="button" id="homeEmptyReset">恢复默认</button>
     </section>
   </main>
@@ -5945,7 +5945,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       <p class="set-lb"><svg viewBox="0 0 24 24"><path d="M5 21V4m0 1h11l-2.5 3.5L16 12H5"/></svg>启动页</p>
       <div class="opt-card glass" data-setting="startPage" role="radiogroup" aria-label="启动页">
         <button class="opt-row" role="radio" aria-checked="false" data-value="page-schedule">课表<span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 13.2 9.6 18.2 19.4 6.2"/></svg></span></button>
-        <button class="opt-row" role="radio" aria-checked="true" data-value="page-home">主页<span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 13.2 9.6 18.2 19.4 6.2"/></svg></span></button>
+        <button class="opt-row" role="radio" aria-checked="true" data-value="page-home">聚合<span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 13.2 9.6 18.2 19.4 6.2"/></svg></span></button>
         <button class="opt-row" role="radio" aria-checked="false" data-value="page-mine">我的<span class="check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.6 13.2 9.6 18.2 19.4 6.2"/></svg></span></button>
         <p class="hint" style="padding:2px 13px 4px">下次打开时直接进入该页面，设置保存在本机。</p>
       </div>
@@ -6057,7 +6057,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4m-8.5 11 2.5 2.5L16.5 13"/></svg>课表
   </button>
   <button aria-current="true" data-page="page-home">
-    <svg viewBox="0 0 24 24"><path d="m3 10.5 9-7.5 9 7.5V21a1 1 0 0 1-1 1h-5v-7h-6v7H4a1 1 0 0 1-1-1V10.5Z"/></svg>主页
+    <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><rect x="7" y="7" width="4" height="4" rx="1.2"/><rect x="13" y="7" width="4" height="4" rx="1.2"/><rect x="7" y="13" width="4" height="4" rx="1.2"/><rect x="13" y="13" width="4" height="4" rx="1.2"/></svg>聚合
   </button>
   <button aria-current="false" data-page="page-mine">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>我的
@@ -6441,7 +6441,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
          leaves instead of revisiting the previous tab or detouring home.
      History entries therefore only exist for a sub-page and/or a sheet
      above the current tab root (depth 1-2). */
-  var PAGE_NAMES={'page-schedule':'课表','page-home':'主页','page-mine':'我的',
+  var PAGE_NAMES={'page-schedule':'课表','page-home':'聚合','page-mine':'我的',
                   'page-gpa':'绩点','page-appearance':'外观设置',
                   'page-rooms':'空闲教室','page-exams':'考试安排',
                   'page-homework':'待办作业','page-calendar':'学期校历',
@@ -7492,7 +7492,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     var clear=document.querySelector('[data-grade-clear]');
     if(clear)clear.addEventListener('click',function(){
       setGradeFilter('all')});
-    /* 主页绩点概览小组件: 最新学期的加权绩点 */
+    /* 聚合绩点概览小组件: 最新学期的加权绩点 */
     var wNum=document.getElementById('wGpaNum');
     var wSub=document.getElementById('wGpaSub');
     if(wNum&&wSub){
@@ -8152,7 +8152,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       if(frLoadingKey!==key)return;
       frLoadingKey='';
       if(!frRoomsCache[key])frErrorKey=key;
-      frRenderRooms()},20000)}
+      frRenderRooms()},60000)}
   function frDateLabel(str){
     var d=parseDateOnly(str);
     if(!d)return str;
@@ -8350,9 +8350,11 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     if(!rooms){
       count.hidden=true;count.textContent='';count.className='pill-tag warn';
       box.innerHTML=frEmptyHTML('未获取到该楼栋数据',
-        '可能是网络没通，或者登录过期了。重新查询一次，'
-        +'还不行就重新同步楼栋，或者打开教务查询。',
+        '可能是网络没通，或者登录状态已失效。先重新查询，'
+        +'应用会自动刷新会话；仍不行就重新登录一次，'
+        +'登录后会自动同步并继续查询。',
         '<button type="button" class="empty-act" id="frRetry">重新查询</button>'
+        +'<button type="button" class="empty-act" id="frRelogin">重新登录</button>'
         +(schoolId==='gdut'
           ?'<button type="button" class="empty-act" '
             +'data-external="https://jwcwx.gdut.edu.cn/free-class-room">'
@@ -8425,8 +8427,8 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     frRenderAll();
     if(frBuildings.length){
       frFetchRooms();
-      if(!had&&detail!=null)
-        showToast('楼栋已同步，共 '+frBuildings.length+' 栋')}}
+      /* 同步成功提示只由原生层弹一次, 网页侧不再重复弹,
+         避免两个提示上下覆盖 */}}
   function frStartLogin(){
     var fn=frBridgeFn('startFreeRoomLogin');
     if(fn){
@@ -8454,7 +8456,9 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
         return}
       if(e.target.closest&&e.target.closest('#frRetry')){
         frErrorKey='';
-        frFetchRooms()}});
+        frFetchRooms()}
+      if(e.target.closest&&e.target.closest('#frRelogin'))
+        frStartLogin()});
   document.getElementById('frCampusRow')
     .addEventListener('click',function(e){
       var b=e.target.closest?e.target.closest('[data-fr-campus]'):null;
@@ -8905,7 +8909,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
      niguang_level_exams): 原生桥能给出可解析的结果就以它
      为准并写缓存 (空列表也算数, 清掉旧缓存), 没有桥 /
      桥还没数据 / ok 为 false 时读缓存。考试未考的在前、
-     按日期时间排, 已考完的排后面; 考试页和主页考试
+     按日期时间排, 已考完的排后面; 考试页和聚合考试
      倒计时小组件共用同一份 (放假倒计时归校历模块)。
      考级按日期新到旧排。没数据给空状态 + 登录同步按钮;
      网页没有原生桥就提示去 App 里同步, 不放示例。 */
@@ -9176,7 +9180,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
           +'" style="margin-left:auto">'+st.tag
           +'</span></div>'}).join('')
       :examEmptyHTML();
-    /* 主页考试倒计时: 最近一门未考的 */
+    /* 聚合考试倒计时: 最近一门未考的 */
     var next=null;
     examRows.forEach(function(e){
       if(!next&&!e.past&&e.date)next=e});
@@ -9428,7 +9432,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
      「寒假安排待学校通知」, 不编日期; 抓到的事件里有
      带日期的寒假时这一行自动消失、换真实日期。
      事件按开始日期排序, 已过置灰标已过, 未到标
-     假期 / 活动 / 开学。主页放假倒计时按下一个
+     假期 / 活动 / 开学。聚合放假倒计时按下一个
      假期事件算。 */
   var CALENDAR_KEY=scopedNativeKey('niguang_calendar');
   var CAL_SEED=[
@@ -9507,7 +9511,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     return s}
   function renderCalendar(){
     var scName=school()?school().short:'学校';
-    /* 没登录不显示具体学期安排: 主页入口已隐藏, 这里再兜底,
+    /* 没登录不显示具体学期安排: 聚合入口已隐藏, 这里再兜底,
        校历页和放假倒计时都只给登录解锁空状态 */
     if(!ngLoggedIn()){
       document.getElementById('calHint').textContent=
@@ -9578,7 +9582,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
         +'<span class="pill-tag dim" style="margin-left:auto">'
         +'待通知</span></div>';
     document.getElementById('calList').innerHTML=html;
-    /* 主页放假倒计时: 下一个假期事件 */
+    /* 聚合放假倒计时: 下一个假期事件 */
     var next=null;
     calRows.forEach(function(x){
       if(!next&&x.type==='假期'&&x.end>=today)next=x});
@@ -10596,20 +10600,20 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     memo:{title:'备忘便签',body:function(){return memoSheetHTML()}},
     guide:{title:'使用教程',body:function(){return items([
       ['课表','在课表页点击导入，输入学号密码登录并确认学期后，整学期课表一次导入完成；可左右滑动查看第1周至最后一周，每周仅显示当周课程，当日列按真实日期高亮。点击课程打开详情，可查看周次、节次、教室和教师，添加备注（可仅本周或所有周），也可编辑、复制、删除课程；点击顶部横条或向下拖动可关闭。未导入时课表为空，登录导入后显示。'],
-      ['主页','顶部卡片显示天气和下一节课；点击右上角按钮或长按任意组件进入编辑，可删除组件、拖动调整位置（半宽组件每排两个，整宽组件占满一排）。编辑时可在上方「添加组件」中添加考试倒计时、放假倒计时、今日课表、番茄钟（25分钟/自定义时长）、下一节课倒计时、备忘便签（多条，保存在本机）、绩点概览，布局保存在本机。点击金句卡片右上角刷新图标可更换金句；空教室可选择校区、楼栋和日期，查看各教室全天为空闲、有课、考试或借用状态；通知、绩点、作业、校历、考试以底部弹层打开，点击右上角关闭按钮或弹层外区域关闭；课表为底部独立页面。'],
-      ['学校','首次使用需选择学校（广东工业大学 / 长沙理工大学），天气、通知、校历和倒计时按所选学校显示，两所学校的数据分别存储。长沙理工大学不显示考级成绩和课程作业，宿舍电量仅在该校显示。未登录教务系统时，成绩、考试、空教室、学期校历和放假倒计时入口隐藏，主页显示登录解锁卡片，在应用内登录同步后自动解锁。'],
+      ['聚合','顶部卡片显示天气和下一节课；点击右上角按钮或长按任意组件进入编辑，可删除组件、拖动调整位置（半宽组件每排两个，整宽组件占满一排）。编辑时可在上方「添加组件」中添加待办作业、考试倒计时、放假倒计时、今日课表、番茄钟（25分钟/自定义时长）、下一节课倒计时、备忘便签（多条，保存在本机）、绩点概览，布局保存在本机。点击金句卡片右上角刷新图标可更换金句；空教室可选择校区、楼栋和日期，查看各教室全天为空闲、有课、考试或借用状态；通知、绩点、作业、校历、考试以底部弹层打开，点击右上角关闭按钮或弹层外区域关闭；课表为底部独立页面。'],
+      ['学校','首次使用需选择学校（广东工业大学 / 长沙理工大学），天气、通知、校历和倒计时按所选学校显示，两所学校的数据分别存储。长沙理工大学不显示考级成绩和课程作业，宿舍电量仅在该校显示。未登录教务系统时，成绩、考试、空教室、学期校历和放假倒计时入口隐藏，聚合显示登录解锁卡片，在应用内登录同步后自动解锁。'],
       ['加课','在课表页点击「导入课表」，于应用内登录教务系统导入；也可长按课表空白处选择节次并上下拖动调整范围，点击粉色加号打开添加表单（名称、颜色、周数、节数、教室、教师、备注），点击右上角勾选保存。底部「手动添加课程」同样可添加课程，手动添加的课程可删除。'],
       ['课程提醒','在「我的」页「课程提醒」中可开启前晚预告、早课提醒、晚课提醒并设置时间；设置按学校保存在本机，系统通知在应用内生效。'],
-      ['待办','待办作业未连接课程平台，为手动维护的清单：可通过主页待办卡片右上角 ＋ 或待办页「添加待办」添加，填写名称、类型和截止日期后点击右上角勾选确认；事项保存在本机，刷新后保留。长按待办事项可显示删除选项。搜索仅匹配标题。'],
+      ['待办','待办作业未连接课程平台，为手动维护的清单：可通过编辑聚合添加待办卡片后点其右上角 ＋，或在待办页「添加待办」添加，填写名称、类型和截止日期后点击右上角勾选确认；事项保存在本机，刷新后保留。长按待办事项可显示删除选项。搜索仅匹配标题。'],
       ['我的','点击头像可更换头像，所选图片居中裁剪为正方形并保存在本机，也可恢复默认头像；点击昵称可修改昵称，默认昵称自动生成；课表导入位于课表页；意见反馈填写后点击提交即可发送，可附带图片或视频；外观设置中可选择启动页、深浅色及「液态玻璃效果」开关（开启为液态玻璃，关闭为磨砂玻璃）。'],
-      ['成绩','在主页打开绩点计算，未同步时点击登录同步成绩，登录教务系统同步完成后自动显示；成绩按学期分组，新学期在上，学期内最新公布的成绩在前，可按全部 / 必修 / 选修筛选，绩点和平均分按学分加权计算，点击科目可查看分项。'],
-      ['考试','在主页打开考试安排，未同步时点击登录同步考试，登录教务系统同步完成后自动显示；未考科目在前并按日期时间排序，可查看每门考试的时间、考场和座位，主页考试倒计时按最近一门未考科目计算。'],
-      ['考级','在主页打开考级成绩，未同步时点击登录同步，同步完成后按日期由新到旧显示名称、分数和日期。'],
-      ['校历','登录教务系统后在主页打开学期校历，可查看开学、假期和校运会等事件，已结束事件置灰显示；进入页面后自动从学校官网通知更新，点击带原文的事件可打开官网。寒假尚未通知时仅显示待学校通知，不显示推测日期；主页放假倒计时按下一假期计算。'],
-      ['通知','在主页打开通知公告，顶部可选择校园新闻、学术动态、通知公告、'+(school()?school().media:'媒体栏目')+'，默认显示通知公告；均为所选学校官网公开栏目，无需登录，列表显示标题、日期和栏目，点击条目查看原文，底部可加载更多。加载失败时可点击重新加载。']
+      ['成绩','在聚合打开绩点计算，未同步时点击登录同步成绩，登录教务系统同步完成后自动显示；成绩按学期分组，新学期在上，学期内最新公布的成绩在前，可按全部 / 必修 / 选修筛选，绩点和平均分按学分加权计算，点击科目可查看分项。'],
+      ['考试','在聚合打开考试安排，未同步时点击登录同步考试，登录教务系统同步完成后自动显示；未考科目在前并按日期时间排序，可查看每门考试的时间、考场和座位，聚合考试倒计时按最近一门未考科目计算。'],
+      ['考级','在聚合打开考级成绩，未同步时点击登录同步，同步完成后按日期由新到旧显示名称、分数和日期。'],
+      ['校历','登录教务系统后在聚合打开学期校历，可查看开学、假期和校运会等事件，已结束事件置灰显示；进入页面后自动从学校官网通知更新，点击带原文的事件可打开官网。寒假尚未通知时仅显示待学校通知，不显示推测日期；聚合放假倒计时按下一假期计算。'],
+      ['通知','在聚合打开通知公告，顶部可选择校园新闻、学术动态、通知公告、'+(school()?school().media:'媒体栏目')+'，默认显示通知公告；均为所选学校官网公开栏目，无需登录，列表显示标题、日期和栏目，点击条目查看原文，底部可加载更多。加载失败时可点击重新加载。']
     ]);}},
     faq:{title:'常见问题',body:function(){return items([
-      ['数据是真的吗？','导入的课表为教务系统整学期课表，保存在本机；未导入时课表为空，主页下一节课和今日课表显示暂无课表。天气按所选学校固定坐标查询 Open-Meteo，无需定位，每半小时更新一次，未获取时显示暂未获取，使用上次读数时标注「缓存」。备忘便签和手动待办保存在本机，意见反馈提交后发送、不在本机留存。成绩、考试安排和考级成绩在登录教务系统同步后显示，未同步时为空。空教室按校区、楼栋和日期显示时段使用情况，通知来自所选学校官网公开栏目，学期校历登录教务系统后显示。网页版可使用选学校、待办、便签、番茄钟、手动加课、课程提醒设置和外观设置；教务登录导入、空教室实时查询、宿舍电量和系统通知为应用内功能。'],
+      ['数据是真的吗？','导入的课表为教务系统整学期课表，保存在本机；未导入时课表为空，聚合下一节课和今日课表显示暂无课表。天气按所选学校固定坐标查询 Open-Meteo，无需定位，每半小时更新一次，未获取时显示暂未获取，使用上次读数时标注「缓存」。备忘便签和手动待办保存在本机，意见反馈提交后发送、不在本机留存。成绩、考试安排和考级成绩在登录教务系统同步后显示，未同步时为空。空教室按校区、楼栋和日期显示时段使用情况，通知来自所选学校官网公开栏目，学期校历登录教务系统后显示。网页版可使用选学校、待办、便签、番茄钟、手动加课、课程提醒设置和外观设置；教务登录导入、空教室实时查询、宿舍电量和系统通知为应用内功能。'],
     ]);}},
     about:{title:'关于我们',body:function(){return items([
       ['小满','校园聚合APP。'],
@@ -10639,7 +10643,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       return feedbackSheetHTML()}},
     terms:{title:'服务条款',body:function(){return items([
       ['课表导入','登录教务系统导入的整学期课表仅保存在本机；学号和密码仅在教务登录页输入，本页不保存。'],
-      ['数据说明','所选学校及两所学校各自的数据分别保存在本机。未导入时课表为空，未同步时成绩、考试安排和考级成绩为空，未添加时待办和便签为空。通知来自所选学校官网公开栏目，无需登录；学期校历登录教务系统后显示。导入的课表、同步的数据、备忘便签、手动待办、所选头像、昵称及外观与主页布局等自定义设置仅保存在本机；在「我的」页删除数据后将全部清除并恢复默认状态。']
+      ['数据说明','所选学校及两所学校各自的数据分别保存在本机。未导入时课表为空，未同步时成绩、考试安排和考级成绩为空，未添加时待办和便签为空。通知来自所选学校官网公开栏目，无需登录；学期校历登录教务系统后显示。导入的课表、同步的数据、备忘便签、手动待办、所选头像、昵称及外观与聚合布局等自定义设置仅保存在本机；在「我的」页删除数据后将全部清除并恢复默认状态。']
     ]);}}
   };
 
@@ -11214,7 +11218,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
   /* 删除数据 = 恢复出厂默认: 一次清掉全部自定义数据 —— 导入课表、
      便签、待办(自己加的/显示已完成开关)、头像、昵称,
      外观设置(深浅色/启动页, 以及本次会话里改的玻璃/字体/主题色/
-     底栏/动画/文本大小)、主页组件排法与增删、番茄钟等小组件状态、
+     底栏/动画/文本大小)、聚合组件排法与增删、番茄钟等小组件状态、
      天气缓存, 还有课表备注/手动加的课这类只活在内存里的改动。
      做法: 扫掉所有本应用前缀的 localStorage 键(不逐个点名, 以后
      新增的存储也一并清), APK 里再调原生 clearImportedData() 把
@@ -11236,7 +11240,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     function storedValue(key){
       try{return window.localStorage.getItem(key)}catch(e){return null}}
     /* a stored value that already equals the factory default (跟随系统,
-       启动页主页, 空列表, 显示已完成关) is not something to delete;
+       启动页聚合, 空列表, 显示已完成关) is not something to delete;
        the weather cache is auto-generated and the generated default
        nickname is the factory state, so neither counts either — both
        still get cleared when there is real data to delete (a custom
@@ -11324,14 +11328,14 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     /* collect components in their shipped order */
     var parts=[
       {id:'quote',name:'每日金句',el:homePage.querySelector('.quote-card'),wide:true,cls:'quote'},
-      {id:'todo',name:'待办作业',el:homePage.querySelector('.today-card'),wide:true,cls:'todo'}
+      {id:'todo',name:'待办作业',el:homePage.querySelector('.today-card'),wide:true,cls:'todo',defaultHidden:true}
     ];
     var featBox=homePage.querySelector('.feat');
     Array.prototype.forEach.call(featBox.querySelectorAll(':scope > button'),function(b){
       var t=b.querySelector('.t');
       parts.push({id:b.dataset.sheet||b.dataset.open||b.id,
         name:t?t.textContent:'功能',el:b,tile:true})});
-    /* optional widgets ship hidden: they wait in the 添加组件 tray
+    /* 待办卡与 optional widgets ship hidden: they wait in the 添加组件 tray
        until added, and only a saved layout that already contains
        one (added earlier) brings it back on the home screen */
     Array.prototype.forEach.call(homePage.querySelectorAll('.widget'),function(el){
@@ -11343,7 +11347,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
 
     var grid=document.createElement('div');
     grid.className='home-grid';grid.id='homeGrid';
-    grid.setAttribute('aria-label','主页组件');
+    grid.setAttribute('aria-label','聚合组件');
     homePage.insertBefore(grid,parts[0].el);
     var items={};
     parts.forEach(function(p){
@@ -11407,8 +11411,8 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
         chip.addEventListener('click',function(){showItem(id)});
         trayChips.appendChild(chip)});
       trayHint.textContent=hidden.length
-        ?'点击后添加到主页顶部。功能卡每排三列，半宽组件每排两个，整宽组件占满一排，高度固定。'
-        :'全部组件均已在主页显示，删除的组件将显示在此处。';
+        ?'点击后添加到聚合顶部。功能卡每排三列，半宽组件每排两个，整宽组件占满一排，高度固定。'
+        :'全部组件均已在聚合显示，删除的组件将显示在此处。';
       emptyBox.hidden=visibleItems().length>0;
       applyGlassSoon()}
     function selectItem(wrap){
@@ -11494,7 +11498,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
          every component that was already on the home screen */
       selectItem(wrap);
       save();refreshTray();
-      showToast('「'+wrap.dataset.homeName+'」已添加到主页顶部');
+      showToast('「'+wrap.dataset.homeName+'」已添加到聚合顶部');
       /* it lands right under the tray: only scroll if it is
          off-screen, so adding several in a row stays put */
       wrap.scrollIntoView({behavior:'smooth',block:'nearest'})}
@@ -11508,7 +11512,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
           grid.appendChild(items[id])})},null,480);
       try{window.localStorage.removeItem(KEY)}catch(e){}
       refreshTray();
-      showToast('主页已恢复默认')}
+      showToast('聚合已恢复默认')}
 
     /* restore saved layout: a component in the saved order and not
        in the saved hidden set was on the home screen, so unhide it
@@ -11538,13 +11542,13 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       bar.classList.toggle('editing',on);
       document.body.classList.toggle('home-editing',on);
       editBtn.setAttribute('aria-pressed',String(on));
-      editBtn.setAttribute('aria-label',on?'完成编辑':'编辑主页');
-      editBtn.title=on?'完成':'编辑主页';
+      editBtn.setAttribute('aria-label',on?'完成编辑':'编辑聚合');
+      editBtn.title=on?'完成':'编辑聚合';
       editBtnText.innerHTML=on
         ?'<svg class="edit-done-check" viewBox="0 0 24 24"'
          +' aria-hidden="true">'
          +'<path d="M4.6 13.2 9.6 18.2 19.4 6.2"/></svg>'
-        :'编辑主页';
+        :'编辑聚合';
       if(!on)selectItem(null);
       resetBtn.hidden=!on;hint.hidden=!on;tray.hidden=!on;
       if(on)refreshTray();
