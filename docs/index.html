@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="xiaoman-ui-version" content="202612291319" />
+<meta name="xiaoman-ui-version" content="202612291320" />
 <meta name="xiaoman-min-native" content="102" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -5495,53 +5495,53 @@
      fill 只用 backwards: 动画结束即交还 transform, 拖拽/按压不受影响;
      编辑模式关掉入场, 免得和抖动/拖动打架。 */
   @keyframes homeStagger{
-    from{opacity:0;transform:translateY(16px) scale(.985);filter:blur(6px)}
+    from{opacity:0;transform:translateY(39px) scale(.985);filter:blur(13px)}
     60%{filter:blur(0)}
     to{opacity:1;transform:none;filter:none}}
   #page-home.active .home-grid .home-item{
-    animation:homeStagger .55s cubic-bezier(.22,1.18,.36,1) backwards}
-  #page-home.active .home-grid .home-item:nth-child(2){animation-delay:.04s}
-  #page-home.active .home-grid .home-item:nth-child(3){animation-delay:.08s}
-  #page-home.active .home-grid .home-item:nth-child(4){animation-delay:.12s}
-  #page-home.active .home-grid .home-item:nth-child(5){animation-delay:.16s}
-  #page-home.active .home-grid .home-item:nth-child(6){animation-delay:.20s}
-  #page-home.active .home-grid .home-item:nth-child(7){animation-delay:.24s}
-  #page-home.active .home-grid .home-item:nth-child(8){animation-delay:.28s}
-  #page-home.active .home-grid .home-item:nth-child(n+9){animation-delay:.32s}
+    animation:homeStagger .89s cubic-bezier(.22,1.18,.36,1) backwards}
+  #page-home.active .home-grid .home-item:nth-child(2){animation-delay:.095s}
+  #page-home.active .home-grid .home-item:nth-child(3){animation-delay:.19s}
+  #page-home.active .home-grid .home-item:nth-child(4){animation-delay:.285s}
+  #page-home.active .home-grid .home-item:nth-child(5){animation-delay:.38s}
+  #page-home.active .home-grid .home-item:nth-child(6){animation-delay:.475s}
+  #page-home.active .home-grid .home-item:nth-child(7){animation-delay:.57s}
+  #page-home.active .home-grid .home-item:nth-child(8){animation-delay:.6s}
+  #page-home.active .home-grid .home-item:nth-child(n+9){animation-delay:.6s}
   #page-home.editing .home-grid .home-item,
   body.home-editing .home-grid .home-item{animation:none}
-  /* 2) 按钮弹性按压: 按下快压 (.09s), 松手弹簧回弹带一点过冲, 克制不果冻 */
+  /* 2) 按钮弹性按压: 按下 .2s, 松手 .59s 弹簧回弹带一点过冲 (用户调参) */
   .feat button,.menu button,.room,.subj .row,.opt-row,.chip,
   .weeks button,.back,.done-btn,.primary-btn,.danger,.sheet .primary,
   .update,.dock button,.dots button,.block,.sheet .close,.subpage .close{
-    transition:transform .34s cubic-bezier(.34,1.56,.64,1),
+    transition:transform .59s cubic-bezier(.34,1.56,.64,1),
       background .25s,color .2s,opacity .25s}
   .feat button:active,.menu button:active,.room:active,.subj .row:active,
   .opt-row:active,.chip:active,.weeks button:active,.back:active,
   .done-btn:active,.primary-btn:active,.danger:active,.sheet .primary:active,
   .update:active,.dock button:active,.dots button:active,.block:active,
   .sheet .close:active,.subpage .close:active{
-    transition:transform .09s ease-out,background .15s,color .15s,opacity .15s}
+    transition:transform .2s ease-out,background .15s,color .15s,opacity .15s}
   /* 3) 状态平滑过渡: 开关/选中/状态签不硬切 */
-  .track-sw{transition:background .35s ease}
-  .track-sw::after{transition:transform .38s cubic-bezier(.34,1.45,.4,1),
+  .track-sw{transition:background .3s ease}
+  .track-sw::after{transition:transform .3s cubic-bezier(.34,1.45,.4,1),
     width .25s cubic-bezier(.34,1.3,.4,1)}
   .switch-row:active .track-sw::after{width:32px}
   .switch-row[aria-checked="true"]:active .track-sw::after{
     transform:translateX(14px)}
   .chip,.weeks button,.opt-row,.pill-tag,.tag{
     transition:background .3s ease,color .25s ease,
-      transform .34s cubic-bezier(.34,1.56,.64,1),opacity .25s ease}
+      transform .59s cubic-bezier(.34,1.56,.64,1),opacity .25s ease}
   button:disabled{transition:opacity .3s ease}
   /* 4) 二级菜单抽屉流体展开: 高阻尼非线性, 起步利落、落位绵长, 不过冲;
      材质/透明度一概不动, 只换曲线与时长。 */
   .sheet,.page.subpage{
-    transition:transform .52s cubic-bezier(.22,.92,.26,1)}
+    transition:transform .9s cubic-bezier(.22,.92,.26,1)}
   .page.subpage{
-    transition:transform .52s cubic-bezier(.22,.92,.26,1),
-      visibility 0s linear .52s}
+    transition:transform .9s cubic-bezier(.22,.92,.26,1),
+      visibility 0s linear .9s}
   .page.subpage.active{
-    transition:transform .52s cubic-bezier(.22,.92,.26,1),visibility 0s}
+    transition:transform .9s cubic-bezier(.22,.92,.26,1),visibility 0s}
   .scrim{transition:opacity .4s ease}
   /* 减少动态效果: 入场/弹性/抽屉一律收成近乎直达 */
   @media (prefers-reduced-motion:reduce){
@@ -11106,7 +11106,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       document.body.classList.remove('sheet-open')}
     sheet.classList.remove('show');
     clearTimeout(sheetHideTimer);
-    sheetHideTimer=setTimeout(function(){sheet.hidden=true;},520)}
+    sheetHideTimer=setTimeout(function(){sheet.hidden=true;},900)}
   /* opening a sheet pushes a history entry, so system back closes the
      sheet first instead of leaving the page underneath */
   function openSheet(key){
@@ -11141,7 +11141,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       suppressGrabClick=true;
       sheet.style.transform='translate(-50%,105%)';
       closeSheet();
-      setTimeout(function(){sheet.style.transform=''},560);
+      setTimeout(function(){sheet.style.transform=''},940);
     }else{
       if(dy>4)suppressGrabClick=true;
       sheet.style.transform=''}} 
@@ -11199,7 +11199,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
           clearTimeout(p._hideTimer);
           p._hideTimer=setTimeout(function(){
             if(!p.classList.contains('active'))
-              p.classList.add('sheet-hidden')},580);
+              p.classList.add('sheet-hidden')},900);
         }else p.classList.add('sheet-hidden')});
       var btn=dockBtns.filter(function(b){
         return b.dataset.page===rootTab})[0]||tabBtnFor(currentPage);
