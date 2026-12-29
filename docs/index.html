@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="xiaoman-ui-version" content="202612291322" />
+<meta name="xiaoman-ui-version" content="202612291324" />
 <meta name="xiaoman-min-native" content="102" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -9489,7 +9489,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     var detail=e?e.detail:null;
     if(detail&&detail.diag)levelDiagText=String(detail.diag);
     if(detail&&detail.ok===false)
-      showToast('考级成绩同步失败，请重试');
+      showToast(levelRows.length?'考级成绩同步失败，已保留原有数据，请重试':'考级成绩同步失败，请重试');
     if(detail&&detail.ok!==false)levelDiagText='';
     reloadLevelExams(false,detail);
     if(sheetKey==='cet'){
