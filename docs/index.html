@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="xiaoman-ui-version" content="202612291320" />
+<meta name="xiaoman-ui-version" content="202612291321" />
 <meta name="xiaoman-min-native" content="102" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -5510,6 +5510,22 @@
   #page-home.active .home-grid .home-item:nth-child(n+9){animation-delay:.6s}
   #page-home.editing .home-grid .home-item,
   body.home-editing .home-grid .home-item{animation:none}
+  /* 1b) 我的页同款交错入场 (2026-12-29 用户要求): 头像卡先到,
+     菜单行依次浮现, 删除数据最后; 参数与聚合页用户调参一致
+     (延迟 .095 封顶 .6 / 时长 .89 / 模糊 13 / 上移 39)。
+     fill backwards, 动画结束交还 transform, 按压/滚动不受影响。 */
+  #page-mine.active>.card,
+  #page-mine.active .menu>button,
+  #page-mine.active>.danger{
+    animation:homeStagger .89s cubic-bezier(.22,1.18,.36,1) backwards}
+  #page-mine.active .menu>button:nth-child(1){animation-delay:.095s}
+  #page-mine.active .menu>button:nth-child(2){animation-delay:.19s}
+  #page-mine.active .menu>button:nth-child(3){animation-delay:.285s}
+  #page-mine.active .menu>button:nth-child(4){animation-delay:.38s}
+  #page-mine.active .menu>button:nth-child(5){animation-delay:.475s}
+  #page-mine.active .menu>button:nth-child(6){animation-delay:.57s}
+  #page-mine.active .menu>button:nth-child(n+7){animation-delay:.6s}
+  #page-mine.active>.danger{animation-delay:.6s}
   /* 2) 按钮弹性按压: 按下 .2s, 松手 .59s 弹簧回弹带一点过冲 (用户调参) */
   .feat button,.menu button,.room,.subj .row,.opt-row,.chip,
   .weeks button,.back,.done-btn,.primary-btn,.danger,.sheet .primary,
@@ -5545,7 +5561,9 @@
   .scrim{transition:opacity .4s ease}
   /* 减少动态效果: 入场/弹性/抽屉一律收成近乎直达 */
   @media (prefers-reduced-motion:reduce){
-    #page-home.active .home-grid .home-item{animation:none}
+    #page-home.active .home-grid .home-item,
+    #page-mine.active>.card,#page-mine.active .menu>button,
+    #page-mine.active>.danger{animation:none}
     .sheet,.page.subpage,.page.subpage.active,.scrim,.toast,
     .feat button,.menu button,.room,.subj .row,.opt-row,.chip,
     .weeks button,.back,.done-btn,.primary-btn,.danger,.sheet .primary,
