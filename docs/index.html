@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="xiaoman-ui-version" content="202612301064" />
+<meta name="xiaoman-ui-version" content="202612301065" />
 <meta name="xiaoman-min-native" content="102" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -10789,8 +10789,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       +'<span class="track-sw" aria-hidden="true"></span></button></div>'
       +'<button type="button" class="primary" id="checkUpdateBtn">检查更新</button>'
       +'<p class="update-status" id="updateStatus" role="status"></p>'
-      +'<button type="button" class="primary" id="checkHotUpdateBtn">检查界面更新</button>'
-      +'<p class="update-status" id="hotUpdateStatus" role="status"></p>'}},
+'}},
     update:{title:'发现新版本',body:function(){
       var u=updateInfo||{};
       return items([
@@ -11016,7 +11015,6 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     if(btn){btn.disabled=false;btn.textContent='检查界面更新'}
     if(d.status==='downloaded'){
       setHotUpdateStatus('界面更新已下载，重启应用后生效。');
-      showToast('界面更新已下载，重启应用后生效');
     }else if(d.manual){
       if(d.status==='latest'){
         setHotUpdateStatus(d.pendingVersion
