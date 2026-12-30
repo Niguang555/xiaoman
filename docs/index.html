@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="xiaoman-ui-version" content="202612301058" />
+<meta name="xiaoman-ui-version" content="202612301059" />
 <meta name="xiaoman-min-native" content="102" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -6384,7 +6384,12 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     }catch(e){}
     try{window.sessionStorage.removeItem(
       'ng-school-reconciled')}catch(e){}
-    if(id!==schoolId){schoolId=id;location.reload()}
+    if(id!==schoolId){
+      /* 选学校后直接进入登录: 刷新后由 pending 标记拉起
+         教务登录, 不用再点一次解锁卡 (2026-12-30) */
+      try{window.sessionStorage.setItem(
+        'ng-pending-login',id)}catch(e){}
+      schoolId=id;location.reload()}
     else pickSchoolBusy=false}
   document.querySelectorAll('[data-school-pick]').forEach(function(b){
     b.addEventListener('click',function(){
@@ -6406,6 +6411,20 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
           AndroidImport.startImport();return true}}
     }catch(e){}
     return false}
+  /* 选校直达登录: pickSchool 刷新前留标记, 这里消费一次;
+     已登录(有同步数据)就不打扰, 网页版无原生桥只提示 */
+  (function(){
+    var pending='';
+    try{pending=window.sessionStorage.getItem(
+      'ng-pending-login')||'';
+      if(pending)window.sessionStorage.removeItem(
+        'ng-pending-login')}catch(e){}
+    if(!pending||pending!==schoolId)return;
+    setTimeout(function(){
+      if(ngLoggedIn())return;
+      if(startAppLogin()){
+        showToast('请登录教务系统，同步完成后自动解锁');return}
+      showToast('已选择学校，在应用内登录教务系统后自动解锁')},350)})();
 
   /* ----- liquid-glass edge refraction (Chromium) -----
      For each glass element we generate a displacement map from its rounded-rect
@@ -10722,7 +10741,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     guide:{title:'使用教程',body:function(){return items([
       ['课表','在课表页点击导入，输入学号密码登录并确认学期后，整学期课表一次导入完成；可左右滑动查看第1周至最后一周，每周仅显示当周课程，当日列按真实日期高亮。点击课程打开详情，可查看周次、节次、教室和教师，添加备注（可仅本周或所有周），也可编辑、复制、删除课程；点击顶部横条或向下拖动可关闭。未导入时课表为空，登录导入后显示。'],
       ['聚合','顶部卡片显示天气和下一节课；点击右上角按钮或长按任意组件进入编辑，可删除组件、拖动调整位置（半宽组件每排两个，整宽组件占满一排）。编辑时可在上方「添加组件」中添加待办作业、考试倒计时、放假倒计时、今日课表、番茄钟（25分钟/自定义时长）、下一节课倒计时、备忘便签（多条，保存在本机）、绩点概览，布局保存在本机。点击金句卡片右上角刷新图标可更换金句；空教室可选择校区、楼栋和日期，查看各教室全天为空闲、有课、考试或借用状态；通知、绩点、作业、校历、考试以底部弹层打开，点击右上角关闭按钮或弹层外区域关闭；课表为底部独立页面。'],
-      ['学校','首次使用需选择学校（广东工业大学 / 长沙理工大学），天气、通知、校历和倒计时按所选学校显示，两所学校的数据分别存储。长沙理工大学不显示考级成绩和课程作业，宿舍电量仅在该校显示。未登录教务系统时，成绩、考试、空教室、学期校历和放假倒计时入口隐藏，聚合显示登录解锁卡片，在应用内登录同步后自动解锁。'],
+      ['学校','首次使用需选择学校（广东工业大学 / 长沙理工大学），选择后直接进入教务登录，天气、通知、校历和倒计时按所选学校显示，两所学校的数据分别存储。长沙理工大学不显示考级成绩和课程作业，宿舍电量仅在该校显示。未登录教务系统时，成绩、考试、空教室、学期校历和放假倒计时入口隐藏，聚合显示登录解锁卡片，在应用内登录同步后自动解锁。'],
       ['加课','在课表页点击「导入课表」，于应用内登录教务系统导入；也可长按课表空白处选择节次并上下拖动调整范围，点击粉色加号打开添加表单（名称、颜色、周数、节数、教室、教师、备注），点击右上角勾选保存。底部「手动添加课程」同样可添加课程，手动添加的课程可删除。'],
       ['课程提醒','在「我的」页「课程提醒」中可开启课前提醒（可选提前5、10、15、20或30分钟）、早课提醒、晚课提醒；设置按学校保存在本机，系统通知在应用内生效。开启后请在系统设置中为小满打开通知铃声、震动与横幅，并允许后台运行与自启动。'],
       ['待办','待办作业未连接课程平台，为手动维护的清单：可通过编辑聚合添加待办卡片后点其右上角 ＋，或在待办页「添加待办」添加，填写名称、类型和截止日期后点击右上角勾选确认；事项保存在本机，刷新后保留。长按待办事项可显示删除选项。搜索仅匹配标题。'],
