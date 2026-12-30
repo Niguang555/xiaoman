@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="xiaoman-ui-version" content="202612301060" />
+<meta name="xiaoman-ui-version" content="202612301061" />
 <meta name="xiaoman-min-native" content="102" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -6190,6 +6190,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       <section class="card glass remind-card" id="remindCard"></section>
       <p class="remind-note" id="remindNote">提醒设置保存在本机，并按学校分别存储。系统通知在应用内生效。</p>
       <p class="remind-note">开启提醒后，请在系统设置中为小满打开通知的铃声、震动与横幅，并允许后台运行与自启动。部分机型默认关闭上述选项，未开启时提醒可能无声、无震动、不显示横幅或被系统延后。可使用下方按钮进入相关设置。</p>
+      <button type="button" class="pick-btn" id="remindTestBtn" style="display:none">发送测试通知（立即 + 1分钟后）</button>
       <button type="button" class="pick-btn" id="remindBatteryBtn">允许后台运行（电池优化豁免）</button>
       <button type="button" class="pick-btn" id="remindAppSetBtn">打开应用设置（自启动 / 后台运行）</button>
       <button type="button" class="pick-btn" id="remindAutoStartBtn">打开自启动设置（允许小满自启动）</button>
@@ -12984,6 +12985,20 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
             +' '+nx.title+'。')
             :'暂无已排提醒，请确认课表已导入且开关已开启。'))
         :'提醒设置保存在本机，并按学校分别存储。系统通知在应用内生效，网页版仅保存设置，不发送通知。';}
+    var testBtn=document.getElementById('remindTestBtn');
+    if(testBtn){
+      var isTest=false;try{isTest=inApp&&typeof AndroidImport.isTestBuild==='function'&&AndroidImport.isTestBuild()}catch(e){}testBtn.style.display=isTest?'':'none';
+      testBtn.onclick=function(){
+        try{
+          if(window.AndroidImport
+             &&typeof AndroidImport.sendTestReminder==='function'){
+            var st=AndroidImport.sendTestReminder();
+            showToast(st==='no_permission'
+              ?'请先允许通知权限，再点一次测试'
+              :'测试通知已发，1分钟后还有一条定时测试');
+            setTimeout(renderReminders,800);
+          }else showToast('当前版本不支持测试通知，请更新应用');
+        }catch(e){showToast('测试通知发送失败')}}}
     [['remindBatteryBtn','openBatterySettings'],
      ['remindAppSetBtn','openAppSettings'],
      ['remindAutoStartBtn','openAutoStartSettings']].forEach(function(pair){
