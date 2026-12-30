@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="xiaoman-ui-version" content="202612301057" />
+<meta name="xiaoman-ui-version" content="202612301058" />
 <meta name="xiaoman-min-native" content="102" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -4420,7 +4420,15 @@
     min-height:38px;padding:0 2px;border-radius:999px;justify-content:center;
     text-align:center;white-space:nowrap;overflow:hidden;font-size:13px;font-weight:700}
   .remind-lead-opt.sel{background:var(--accent);color:#fff}
-  body .sheet button.pick-btn.remind-lead-opt.sel[class]{background:var(--btn-accent);color:var(--on-accent)}
+  /* reminders live in a .subpage, not a .sheet; the universal
+     button-frost rule body:not(.glass-off) button[class]
+     (0,2,2) outranks .remind-lead-opt.sel (0,2,0) for the
+     background but sets no colour, leaving white text on
+     frost. Restate the selected state with winning
+     specificity on the real ancestor. */
+  body #page-reminders button.pick-btn.remind-lead-opt.sel[class]{
+    background:var(--btn-accent);color:var(--on-accent);
+    font-weight:800}
 
   @media (prefers-reduced-motion:reduce){
     .todo-title,#page-homework .lrow .main b.hw-name{
@@ -5199,7 +5207,9 @@
     backdrop-filter:blur(22px) saturate(100%)}
   body .sheet .pick-chip[aria-pressed="true"],
   body .sheet .pick-seg button[aria-pressed="true"],
-  body .school-opts button[aria-pressed="true"]{
+  body .school-opts button[aria-pressed="true"],
+  body #page-reminders button.pick-btn.remind-lead-opt.sel[class],
+  body #page-reminders button.pick-btn.remind-lead-opt[aria-pressed="true"][class]{
     background:var(--btn-accent);color:var(--on-accent)}
   body.glass-frosted .dock .pill{
     background:rgba(255,255,255,.10);
