@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="xiaoman-ui-version" content="202612301052" />
+<meta name="xiaoman-ui-version" content="202612301057" />
 <meta name="xiaoman-min-native" content="102" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -4420,6 +4420,7 @@
     min-height:38px;padding:0 2px;border-radius:999px;justify-content:center;
     text-align:center;white-space:nowrap;overflow:hidden;font-size:13px;font-weight:700}
   .remind-lead-opt.sel{background:var(--accent);color:#fff}
+  body .sheet button.pick-btn.remind-lead-opt.sel[class]{background:var(--btn-accent);color:var(--on-accent)}
 
   @media (prefers-reduced-motion:reduce){
     .todo-title,#page-homework .lrow .main b.hw-name{
@@ -12752,7 +12753,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
 
 
   /* ---------- 课程提醒设置 ----------
-     课前提醒 / 早课休息提醒 / 晚课提醒, each with its own time,
+     课前提醒 / 晚课提醒 / 早课休息提醒, each with its own time,
      saved per school on this device. The system notifications
      themselves are native (App); the web page only keeps the
      settings and hands them to the bridge when present. */
@@ -12760,10 +12761,10 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
   var remindDefs=[
     {id:'before',name:'课前提醒',desc:'每节课开始前发送提醒',
      defOn:true,defTime:'00:15',lead:true,leadOptions:[5,10,15,20,30]},
-    {id:'morning',name:'早课休息提醒',desc:'明日有早课时，今晚提醒休息',
-     defOn:true,defTime:'22:30',hours:[20,21,22,23]},
     {id:'evening',name:'晚课提醒',desc:'晚课开始前发送提醒',
-     defOn:true,defTime:'18:00',hours:[16,17,18,19]}];
+     defOn:true,defTime:'18:00',hours:[16,17,18,19]},
+    {id:'morning',name:'早课休息提醒',desc:'明日有早课时，今晚提醒休息',
+     defOn:true,defTime:'22:30',hours:[20,21,22,23]}];
   var remindState={};
   try{
     var rawRemind=JSON.parse(scopedRead(REMIND_KEY)||'null');
