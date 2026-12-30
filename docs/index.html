@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="xiaoman-ui-version" content="202612301059" />
+<meta name="xiaoman-ui-version" content="202612301060" />
 <meta name="xiaoman-min-native" content="102" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -5587,6 +5587,60 @@
     .track-sw,.track-sw::after,.pill-tag,.tag{
       transition-duration:.01s!important;transition-delay:0s!important}
   }
+
+  /* ---- 提醒页按钮间距 + 屏幕顶/底渐变模糊 (2026-12-30) ----
+     设置按钮原为相邻 pick-btn 无间距, 白底连成一片; 给提醒页
+     直属按钮 10px 间隔。顶/底模糊沿用二级页顶部的渐变
+     backdrop 做法: 主屏用 body 固定层 (dock 之下), 抽屉
+     内部补底部层, 顶部已有层保持; 内容滚到边缘渐糊。 */
+  #page-reminders .sub-body>.pick-btn{margin-top:10px}
+  #page-reminders .sub-body>.remind-note+.pick-btn{margin-top:14px}
+  body::before,body::after{content:"";position:fixed;left:0;right:0;
+    z-index:40;pointer-events:none}
+  body::before{top:0;height:76px;
+    background:linear-gradient(180deg,rgba(32,29,26,.42),
+      rgba(32,29,26,.24) 42%,rgba(32,29,26,0) 100%);
+    -webkit-backdrop-filter:blur(14px) saturate(155%);
+    backdrop-filter:blur(14px) saturate(155%);
+    -webkit-mask-image:linear-gradient(180deg,#000 0%,
+      rgba(0,0,0,.65) 45%,transparent 100%);
+    mask-image:linear-gradient(180deg,#000 0%,
+      rgba(0,0,0,.65) 45%,transparent 100%)}
+  body::after{bottom:0;height:104px;
+    background:linear-gradient(0deg,rgba(32,29,26,.46),
+      rgba(32,29,26,.26) 45%,rgba(32,29,26,0) 100%);
+    -webkit-backdrop-filter:blur(14px) saturate(155%);
+    backdrop-filter:blur(14px) saturate(155%);
+    -webkit-mask-image:linear-gradient(0deg,#000 0%,
+      rgba(0,0,0,.65) 45%,transparent 100%);
+    mask-image:linear-gradient(0deg,#000 0%,
+      rgba(0,0,0,.65) 45%,transparent 100%)}
+  body.light::before{background:linear-gradient(180deg,
+    rgba(246,243,238,.55),rgba(246,243,238,.30) 42%,
+    rgba(246,243,238,0) 100%)}
+  body.light::after{background:linear-gradient(0deg,
+    rgba(246,243,238,.58),rgba(246,243,238,.32) 45%,
+    rgba(246,243,238,0) 100%)}
+  body.glass-off::before,body.glass-off::after{
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  /* 抽屉底部同款渐变模糊, 盖住滚到底的内容边缘 */
+  .sheet::after,.page.subpage::after{content:"";position:absolute;
+    left:0;right:0;bottom:0;height:84px;z-index:4;
+    pointer-events:none;
+    background:linear-gradient(0deg,rgba(36,38,45,.40),
+      rgba(36,38,45,.20) 45%,rgba(36,38,45,0) 100%);
+    -webkit-backdrop-filter:blur(14px) saturate(160%);
+    backdrop-filter:blur(14px) saturate(160%);
+    -webkit-mask-image:linear-gradient(0deg,#000 0%,
+      rgba(0,0,0,.65) 45%,transparent 100%);
+    mask-image:linear-gradient(0deg,#000 0%,
+      rgba(0,0,0,.65) 45%,transparent 100%)}
+  body.light .sheet::after,body.light .page.subpage::after{
+    background:linear-gradient(0deg,rgba(255,255,255,.52),
+      rgba(255,255,255,.26) 45%,rgba(255,255,255,0) 100%)}
+  body.glass-off .sheet::after,body.glass-off .page.subpage::after{
+    -webkit-backdrop-filter:none;backdrop-filter:none}
+  .sheet.course-detail::after{content:none}
 </style>
 </head>
 <body class="glass-liquid on-home" data-font="serif">
@@ -6136,7 +6190,6 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       <section class="card glass remind-card" id="remindCard"></section>
       <p class="remind-note" id="remindNote">提醒设置保存在本机，并按学校分别存储。系统通知在应用内生效。</p>
       <p class="remind-note">开启提醒后，请在系统设置中为小满打开通知的铃声、震动与横幅，并允许后台运行与自启动。部分机型默认关闭上述选项，未开启时提醒可能无声、无震动、不显示横幅或被系统延后。可使用下方按钮进入相关设置。</p>
-      <button type="button" class="pick-btn" id="remindTestBtn">发送测试通知（立即 + 1分钟后）</button>
       <button type="button" class="pick-btn" id="remindBatteryBtn">允许后台运行（电池优化豁免）</button>
       <button type="button" class="pick-btn" id="remindAppSetBtn">打开应用设置（自启动 / 后台运行）</button>
       <button type="button" class="pick-btn" id="remindAutoStartBtn">打开自启动设置（允许小满自启动）</button>
@@ -12931,20 +12984,6 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
             +' '+nx.title+'。')
             :'暂无已排提醒，请确认课表已导入且开关已开启。'))
         :'提醒设置保存在本机，并按学校分别存储。系统通知在应用内生效，网页版仅保存设置，不发送通知。';}
-    var testBtn=document.getElementById('remindTestBtn');
-    if(testBtn){
-      var isTest=false;try{isTest=inApp&&typeof AndroidImport.isTestBuild==='function'&&AndroidImport.isTestBuild()}catch(e){}testBtn.style.display=isTest?'':'none';
-      testBtn.onclick=function(){
-        try{
-          if(window.AndroidImport
-             &&typeof AndroidImport.sendTestReminder==='function'){
-            var st=AndroidImport.sendTestReminder();
-            showToast(st==='no_permission'
-              ?'请先允许通知权限，再点一次测试'
-              :'测试通知已发，1分钟后还有一条定时测试');
-            setTimeout(renderReminders,800);
-          }else showToast('当前版本不支持测试通知，请更新应用');
-        }catch(e){showToast('测试通知发送失败')}}}
     [['remindBatteryBtn','openBatterySettings'],
      ['remindAppSetBtn','openAppSettings'],
      ['remindAutoStartBtn','openAutoStartSettings']].forEach(function(pair){
