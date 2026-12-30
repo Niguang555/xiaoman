@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="xiaoman-ui-version" content="202612301061" />
+<meta name="xiaoman-ui-version" content="202612301064" />
 <meta name="xiaoman-min-native" content="102" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -5588,59 +5588,27 @@
       transition-duration:.01s!important;transition-delay:0s!important}
   }
 
-  /* ---- 提醒页按钮间距 + 屏幕顶/底渐变模糊 (2026-12-30) ----
-     设置按钮原为相邻 pick-btn 无间距, 白底连成一片; 给提醒页
-     直属按钮 10px 间隔。顶/底模糊沿用二级页顶部的渐变
-     backdrop 做法: 主屏用 body 固定层 (dock 之下), 抽屉
-     内部补底部层, 顶部已有层保持; 内容滚到边缘渐糊。 */
+  /* ---- 提醒页按钮间距 + 屏幕顶部渐变模糊 (2026-12-30) ----
+     按钮间距保留。屏幕下方模糊已去掉 (主屏 body::after 与
+     抽屉/二级页底部层都不再有); 顶部模糊加强: 更大 blur、
+     更高、遮罩更实, 内容滚到顶边渐糊更明显。 */
   #page-reminders .sub-body>.pick-btn{margin-top:10px}
   #page-reminders .sub-body>.remind-note+.pick-btn{margin-top:14px}
-  body::before,body::after{content:"";position:fixed;left:0;right:0;
-    z-index:40;pointer-events:none}
-  body::before{top:0;height:76px;
-    background:linear-gradient(180deg,rgba(32,29,26,.42),
-      rgba(32,29,26,.24) 42%,rgba(32,29,26,0) 100%);
-    -webkit-backdrop-filter:blur(14px) saturate(155%);
-    backdrop-filter:blur(14px) saturate(155%);
+  body::before{content:"";position:fixed;left:0;right:0;top:0;
+    height:96px;z-index:40;pointer-events:none;
+    background:linear-gradient(180deg,rgba(32,29,26,.58),
+      rgba(32,29,26,.36) 45%,rgba(32,29,26,0) 100%);
+    -webkit-backdrop-filter:blur(28px) saturate(170%);
+    backdrop-filter:blur(28px) saturate(170%);
     -webkit-mask-image:linear-gradient(180deg,#000 0%,
-      rgba(0,0,0,.65) 45%,transparent 100%);
+      rgba(0,0,0,.85) 50%,transparent 100%);
     mask-image:linear-gradient(180deg,#000 0%,
-      rgba(0,0,0,.65) 45%,transparent 100%)}
-  body::after{bottom:0;height:104px;
-    background:linear-gradient(0deg,rgba(32,29,26,.46),
-      rgba(32,29,26,.26) 45%,rgba(32,29,26,0) 100%);
-    -webkit-backdrop-filter:blur(14px) saturate(155%);
-    backdrop-filter:blur(14px) saturate(155%);
-    -webkit-mask-image:linear-gradient(0deg,#000 0%,
-      rgba(0,0,0,.65) 45%,transparent 100%);
-    mask-image:linear-gradient(0deg,#000 0%,
-      rgba(0,0,0,.65) 45%,transparent 100%)}
+      rgba(0,0,0,.85) 50%,transparent 100%)}
   body.light::before{background:linear-gradient(180deg,
-    rgba(246,243,238,.55),rgba(246,243,238,.30) 42%,
+    rgba(246,243,238,.72),rgba(246,243,238,.44) 45%,
     rgba(246,243,238,0) 100%)}
-  body.light::after{background:linear-gradient(0deg,
-    rgba(246,243,238,.58),rgba(246,243,238,.32) 45%,
-    rgba(246,243,238,0) 100%)}
-  body.glass-off::before,body.glass-off::after{
+  body.glass-off::before{
     -webkit-backdrop-filter:none;backdrop-filter:none}
-  /* 抽屉底部同款渐变模糊, 盖住滚到底的内容边缘 */
-  .sheet::after,.page.subpage::after{content:"";position:absolute;
-    left:0;right:0;bottom:0;height:84px;z-index:4;
-    pointer-events:none;
-    background:linear-gradient(0deg,rgba(36,38,45,.40),
-      rgba(36,38,45,.20) 45%,rgba(36,38,45,0) 100%);
-    -webkit-backdrop-filter:blur(14px) saturate(160%);
-    backdrop-filter:blur(14px) saturate(160%);
-    -webkit-mask-image:linear-gradient(0deg,#000 0%,
-      rgba(0,0,0,.65) 45%,transparent 100%);
-    mask-image:linear-gradient(0deg,#000 0%,
-      rgba(0,0,0,.65) 45%,transparent 100%)}
-  body.light .sheet::after,body.light .page.subpage::after{
-    background:linear-gradient(0deg,rgba(255,255,255,.52),
-      rgba(255,255,255,.26) 45%,rgba(255,255,255,0) 100%)}
-  body.glass-off .sheet::after,body.glass-off .page.subpage::after{
-    -webkit-backdrop-filter:none;backdrop-filter:none}
-  .sheet.course-detail::after{content:none}
 </style>
 </head>
 <body class="glass-liquid on-home" data-font="serif">
@@ -10811,7 +10779,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     ]);}},
     about:{title:'关于我们',body:function(){return items([
       ['小满','校园聚合APP。'],
-      ['版本',(function(){try{if(window.AndroidImport&&AndroidImport.getVersionName)return 'v'+AndroidImport.getVersionName()}catch(e){}return 'v1.0.5'})()],
+      ['版本',(function(){try{if(window.AndroidImport&&AndroidImport.getVersionName)return 'v'+AndroidImport.getVersionName()}catch(e){}return 'v1.0.6'})()],
       ['界面版本',(function(){var m=document.querySelector('meta[name="xiaoman-ui-version"]');return m?m.content:'内置版'})()]
     ])+'<div class="opt-card glass" style="margin-top:12px">'
       +'<button type="button" class="switch-row glass-switch-row"'
@@ -11000,7 +10968,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
   function currentVersionLabel(){
     try{if(window.AndroidImport&&AndroidImport.getVersionName)
       return 'v'+AndroidImport.getVersionName()}catch(e){}
-    return 'v1.0.5'}
+    return 'v1.0.6'}
   function setUpdateStatus(text){
     ['updateStatus'].forEach(function(id){
       var el=document.getElementById(id);
@@ -11152,7 +11120,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
           &&AndroidImport.checkHotUpdateSilent)
         AndroidImport.checkHotUpdateSilent();
     }catch(e){}
-  },2500);
+  },1000);
   var renderedSheetKey=null,sheetHideTimer=null;
   /* paint the sheet only; history bookkeeping lives in openSheet/closeSheet */
   function renderSheet(key){
