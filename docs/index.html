@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="xiaoman-ui-version" content="202612311326" />
+<meta name="xiaoman-ui-version" content="202612311328" />
 <meta name="xiaoman-min-native" content="102" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -2344,7 +2344,7 @@
      floats between the top card and the first component. */
   #page-home{margin-top:12px}
   .home-edit-bar{display:none;align-items:center;gap:8px;min-height:40px}
-  .home-edit-bar.editing{display:flex;margin-bottom:10px}
+  .home-edit-bar.editing{display:none}
   .home-edit-bar [hidden]{display:none!important}
   .home-edit-hint{font-size:13px;font-weight:650;color:var(--ink-3);
     line-height:1.45;flex:1;min-width:0}
@@ -5705,7 +5705,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
   <!-- 聚合 -->
   <main class="page active" id="page-home" aria-label="聚合">
     <div class="home-edit-bar" id="homeEditBar">
-      <span class="home-edit-hint" id="homeEditHint" hidden>按住组件拖动换位，点右上角 − 删除</span>
+      <span class="home-edit-hint" id="homeEditHint" hidden></span>
     </div>
     <section class="card glass school-card" id="schoolCard" hidden aria-label="选择学校">
       <h2 id="schoolCardTitle">先选学校</h2>
@@ -5722,7 +5722,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     </section>
     <section class="card glass home-tray" id="homeTray" hidden aria-label="添加组件">
       <div class="home-tray-head"><h2>添加组件</h2><button class="home-edit-btn glass" id="homeResetBtn" type="button" hidden>恢复默认</button></div>
-      <p class="hint" id="homeTrayHint">点击后添加到聚合顶部；考试倒计时、番茄钟等组件可在此选择。</p>
+      <p class="hint" id="homeTrayHint">点击后添加到聚合顶部；按住组件拖动换位，点右上角 − 删除。</p>
       <div class="home-tray-chips" id="homeTrayChips"></div>
     </section>
     <section class="glass quote-card" aria-label="每日金句">
