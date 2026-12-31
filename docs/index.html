@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="xiaoman-ui-version" content="202612311301" />
+<meta name="xiaoman-ui-version" content="202612311326" />
 <meta name="xiaoman-min-native" content="102" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -2415,6 +2415,8 @@
   .home-tray{margin:0 0 14px;padding:16px}
   .home-tray[hidden]{display:none}
   .home-tray h2{font-size:15.5px}
+  .home-tray-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .home-tray-head .home-edit-btn{flex:none}
   .home-tray .hint{margin-top:3px}
   .home-tray-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .home-add-chip{--radius:999px;min-height:40px;padding:0 15px;
@@ -5704,7 +5706,6 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
   <main class="page active" id="page-home" aria-label="聚合">
     <div class="home-edit-bar" id="homeEditBar">
       <span class="home-edit-hint" id="homeEditHint" hidden>按住组件拖动换位，点右上角 − 删除</span>
-      <button class="home-edit-btn glass" id="homeResetBtn" type="button" hidden>恢复默认</button>
     </div>
     <section class="card glass school-card" id="schoolCard" hidden aria-label="选择学校">
       <h2 id="schoolCardTitle">先选学校</h2>
@@ -5720,7 +5721,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       <button type="button" class="primary-btn glass" id="unlockBtn">在应用内登录</button>
     </section>
     <section class="card glass home-tray" id="homeTray" hidden aria-label="添加组件">
-      <h2>添加组件</h2>
+      <div class="home-tray-head"><h2>添加组件</h2><button class="home-edit-btn glass" id="homeResetBtn" type="button" hidden>恢复默认</button></div>
       <p class="hint" id="homeTrayHint">点击后添加到聚合顶部；考试倒计时、番茄钟等组件可在此选择。</p>
       <div class="home-tray-chips" id="homeTrayChips"></div>
     </section>
