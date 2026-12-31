@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="xiaoman-ui-version" content="202612311328" />
+<meta name="xiaoman-ui-version" content="202612311337" />
 <meta name="xiaoman-min-native" content="102" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -11622,7 +11622,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
         chip.addEventListener('click',function(){showItem(id)});
         trayChips.appendChild(chip)});
       trayHint.textContent=hidden.length
-        ?'点击后添加到聚合顶部。功能卡每排三列，半宽组件每排两个，整宽组件占满一排，高度固定。'
+        ?'点击后添加到聚合顶部；按住组件拖动换位，点右上角 − 删除。功能卡每排三列，半宽组件每排两个，整宽组件占满一排，高度固定。'
         :'全部组件均已在聚合显示，删除的组件将显示在此处。';
       emptyBox.hidden=visibleItems().length>0;
       applyGlassSoon()}
