@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="xiaoman-ui-version" content="202612311337" />
+<meta name="xiaoman-ui-version" content="202612311347" />
 <meta name="xiaoman-min-native" content="102" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -6281,13 +6281,61 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
         if(legacy!==base)return window.localStorage.getItem(legacy)}
     }catch(e){}
     return null}
-  function ngLoggedIn(){
-    try{if(window.AndroidImport&&AndroidImport.isUnlocked
-      &&AndroidImport.isUnlocked())return true}catch(e){}
+  /* 解锁状态按学校分键: 原生 isUnlocked 是全局的, 在广工登录后
+     切到长理不能把长理也算已解锁。JS 侧只认本校的解锁标记 /
+     本校已同步数据; 本次登录发起时记 pending 学校, 回来时原生
+     已解锁才给那所学校落标记。 */
+  function ngUnlockKey(){
+    return 'nigang-campus:unlocked:'+(schoolId||'none')}
+  function ngMarkUnlocked(){
+    if(!schoolId)return;
+    try{
+      if(window.localStorage.getItem(ngUnlockKey())!=='1')
+        window.localStorage.setItem(ngUnlockKey(),'1');
+    }catch(e){}}
+  function ngHasScopedData(){
     return !!(typeof importedMeta!=='undefined'&&importedMeta)
       ||(typeof gradeRows!=='undefined'&&gradeRows&&gradeRows.length)
       ||(typeof examRows!=='undefined'&&examRows&&examRows.length)
-      ||(typeof levelRows!=='undefined'&&levelRows&&levelRows.length)}
+      ||(typeof levelRows!=='undefined'&&levelRows&&levelRows.length)
+      ||(typeof frBuildings!=='undefined'&&frBuildings
+         &&frBuildings.length)
+      ||(typeof calRows!=='undefined'&&calRows&&calRows.length
+         &&typeof calFromNative!=='undefined'&&calFromNative)}
+  function ngLoggedIn(){
+    if(!schoolId)return false;
+    if(ngHasScopedData()){ngMarkUnlocked();return true}
+    try{
+      if(window.localStorage.getItem(ngUnlockKey())==='1')
+        return true;
+    }catch(e){}
+    try{
+      if(window.AndroidImport&&AndroidImport.isUnlocked
+         &&AndroidImport.isUnlocked()
+         &&window.sessionStorage.getItem('ng-pending-unlock')
+            ===schoolId){
+        window.sessionStorage.removeItem('ng-pending-unlock');
+        ngMarkUnlocked();return true}
+    }catch(e){}
+    return false}
+  /* 登录/同步前把已选学校同步给原生: JS 已选、原生 chosen 标记
+     却没跟上时, 原生会再弹一次先选学校。已选就直接登录。 */
+  function ensureNativeSchool(){
+    if(!schoolId)reconcileSchoolState();
+    if(!schoolId)return false;
+    try{
+      if(window.AndroidImport
+         &&typeof AndroidImport.setSchool==='function'){
+        var native=AndroidImport.getSchool
+          ?AndroidImport.getSchool():'';
+        var chosen=AndroidImport.isSchoolChosen
+          &&AndroidImport.isSchoolChosen();
+        if(native!==schoolId||!chosen)
+          AndroidImport.setSchool(schoolId)}
+    }catch(e){}
+    try{window.sessionStorage.setItem(
+      'ng-pending-unlock',schoolId)}catch(e){}
+    return true}
   var ngRefreshTray=null;
   function reconcileSchoolState(){
     /* keep homepage card in sync with the native side:
@@ -6422,6 +6470,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
   document.addEventListener('visibilitychange',function(){
     if(!document.hidden)applySchoolGate()});
   function startAppLogin(){
+    ensureNativeSchool();
     try{
       if(window.AndroidImport){
         /* pass the page's current school explicitly so the
@@ -6764,6 +6813,47 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
         cls:colorForName(name),imported:true};
     }).filter(Boolean)}
   var MANUAL_COURSES_KEY=scopedKey('nigang-campus:manual-courses');
+  /* 导入课的编辑/备注/删除落盘: 按导入原始身份存 overlay,
+     重新导入/重启时套回, 不改原生那份课表数据。 */
+  var COURSE_OVERRIDES_KEY=
+    scopedKey('nigang-campus:course-overrides');
+  function courseIdentity(c){
+    return [c.name,c.day,c.start,c.end,c.teacher||'',c.room||'',
+      (c.weekNums||[]).join(',')].join('|')}
+  function loadCourseOverrides(){
+    try{
+      var v=JSON.parse(scopedRead(COURSE_OVERRIDES_KEY)||'null');
+      if(v&&typeof v==='object'&&!Array.isArray(v))return v;
+    }catch(e){}
+    return {}}
+  function saveCourseOverride(c,deleted){
+    if(!c||c.custom)return;
+    var key=c.overrideKey||courseIdentity(c);
+    c.overrideKey=key;
+    var all=loadCourseOverrides();
+    if(deleted)all[key]={deleted:true};
+    else all[key]={name:c.name,day:c.day,start:c.start,
+      end:c.end,room:c.room||'',teacher:c.teacher||'',
+      remark:c.remark||'',weeks:c.weeks||'',
+      weekNums:c.weekNums||null,cls:c.cls,
+      notes:c.notes||undefined,modified:!!c.modified};
+    try{window.localStorage.setItem(COURSE_OVERRIDES_KEY,
+      JSON.stringify(all))}catch(e){}}
+  function applyCourseOverrides(list){
+    var all=loadCourseOverrides();
+    if(!Object.keys(all).length){
+      list.forEach(function(c){c.overrideKey=courseIdentity(c)});
+      return list}
+    return list.filter(function(c){
+      c.overrideKey=courseIdentity(c);
+      var ov=all[c.overrideKey];
+      if(!ov)return true;
+      if(ov.deleted)return false;
+      ['name','day','start','end','room','teacher','remark',
+       'weeks','weekNums','cls','notes'].forEach(function(k){
+         if(ov[k]!==undefined)c[k]=ov[k]});
+      if(ov.modified)c.modified=true;
+      return true})}
   function saveCustomCourses(){
     try{window.localStorage.setItem(MANUAL_COURSES_KEY,JSON.stringify(
       courses.filter(function(c){return c.custom}).map(function(c){
@@ -6792,7 +6882,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     var mapped=data&&Array.isArray(data.courses)
       ?mapImportedCourses(data.courses):[];
     if(mapped.length){
-      courses=mapped;
+      courses=applyCourseOverrides(mapped);
       importedMeta={semester:String(data.semester||'').trim(),
         semesterCode:String(data.semesterCode||'').trim(),
         debug:String(data.debug||'').trim(),
@@ -6895,9 +6985,15 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     }catch(e){}
     if(!raw)raw=scopedRead(IMPORT_KEY)
     if(!force&&raw===importedRaw)return false;
-    importedRaw=raw;
     var data=null;
     if(raw){try{data=JSON.parse(raw)}catch(e){data=null}}
+    /* 同步结果为空/不可解析时不覆盖已有好课表 */
+    var mappedCount=data&&Array.isArray(data.courses)
+      ?mapImportedCourses(data.courses).length:0;
+    if(!mappedCount&&importedMeta
+       &&courses.some(function(c){return c.imported})){
+      importedRaw=raw;return false}
+    importedRaw=raw;
     applyCourseData(data);
     if(!force&&importedMeta)
       showToast('已导入'+(importedMeta.semester||'本学期')
@@ -7467,14 +7563,12 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
          &&typeof AndroidImport.getGrades==='function'){
         var rawNative=AndroidImport.getGrades();
         var fromNative=parseGradesRaw(rawNative);
-        if(fromNative){
-          try{
-            if(fromNative.length)window.localStorage.setItem(
-              GRADES_KEY,typeof rawNative==='string'
-                ?rawNative:JSON.stringify(rawNative));
-            else window.localStorage.removeItem(GRADES_KEY);
-          }catch(e){}
-          return fromNative}}
+        if(fromNative&&fromNative.length){
+          try{window.localStorage.setItem(
+            GRADES_KEY,typeof rawNative==='string'
+              ?rawNative:JSON.stringify(rawNative))}catch(e){}
+          return fromNative}
+        /* 原生空结果不删缓存、不覆盖已有成绩, 落回缓存读 */}
     }catch(e){}
     try{
       return parseGradesRaw(
@@ -7681,6 +7775,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
         setGradeFilter(b.dataset.nature)})});
   document.getElementById('gradeSyncBtn')
     .addEventListener('click',function(){
+      ensureNativeSchool();
       try{
         if(window.AndroidImport
            &&typeof AndroidImport.startGradeSync==='function'){
@@ -7691,7 +7786,12 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       showToast('请在应用内登录教务系统后同步成绩')});
   function reloadGrades(force,detail){
     var rows=detail!=null?parseGradesRaw(detail):null;
+    if(rows&&rows.length){
+      try{window.localStorage.setItem(GRADES_KEY,
+        typeof detail==='string'?detail
+          :JSON.stringify(detail))}catch(e){}}
     if(!rows||!rows.length)rows=readGrades();
+    if(!rows.length&&gradeRows.length)return false;
     var sig=JSON.stringify(rows);
     if(!force&&sig===gradeSig)return false;
     gradeSig=sig;gradeRows=rows;
@@ -8284,7 +8384,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     try{
       var rooms=frNormRooms(frParseList(
         fn.call(AndroidImport,code,date),'rooms'));
-      if(rooms){
+      if(rooms&&rooms.length){
         frRoomsCache[code+'|'+date]=rooms;
         if(markFresh)frFetchedAt[code+'|'+date]=Date.now();
         return rooms}
@@ -8586,13 +8686,14 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
   function frRefresh(detail){
     var had=frBuildings.length;
     var list=frReadBuildings(detail);
-    if(list)frBuildings=list;
+    if(list&&list.length)frBuildings=list;
     frRenderAll();
     if(frBuildings.length){
       frFetchRooms();
       /* 同步成功提示只由原生层弹一次, 网页侧不再重复弹,
          避免两个提示上下覆盖 */}}
   function frStartLogin(){
+    ensureNativeSchool();
     var fn=frBridgeFn('startFreeRoomLogin');
     if(fn){
       try{
@@ -8678,7 +8779,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     var rooms=frReadRooms(code,date,true);
     if(!rooms&&detail){
       rooms=frNormRooms(frParseList(detail,'rooms'));
-      if(rooms){
+      if(rooms&&rooms.length){
         frRoomsCache[code+'|'+date]=rooms;
         frFetchedAt[code+'|'+date]=Date.now()}}
     if(frLoadingKey===code+'|'+date){
@@ -8835,6 +8936,10 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     var st=ntSt(channelId),
         items=ntNorm(list,ntChannel(channelId)),added=0;
     if(page<=1){
+      if(!items.length&&st.items.length){
+        st.loading=false;st.pendingPage=0;
+        if(channelId===ntChannelId)ntRender();
+        return 0}
       st.items=items;st.page=1;added=items.length;
       st.fetchedAt=Date.now();
     }else{
@@ -9109,11 +9214,10 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     return (d.getMonth()+1)+'月'+d.getDate()+'日 '
       +ngPad(d.getHours())+':'+ngPad(d.getMinutes())}
   function ngCacheWrite(key,raw,hasRows){
-    try{
-      if(hasRows)window.localStorage.setItem(key,
-        typeof raw==='string'?raw:JSON.stringify(raw));
-      else window.localStorage.removeItem(key);
-    }catch(e){}}
+    /* 空结果不覆盖/不删除已有好缓存 */
+    if(!hasRows)return;
+    try{window.localStorage.setItem(key,
+      typeof raw==='string'?raw:JSON.stringify(raw))}catch(e){}}
   function ngCacheRead(key){return scopedRead(key)}
 
   /* ---- 考试: 日期 / 时间 / 节次解析 ---- */
@@ -9254,10 +9358,10 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       try{
         var rawNative=fn.call(AndroidImport);
         var fromNative=parseExamsRaw(rawNative);
-        if(fromNative){
-          ngCacheWrite(EXAMS_KEY,rawNative,
-            fromNative.rows.length>0);
+        if(fromNative&&fromNative.rows.length){
+          ngCacheWrite(EXAMS_KEY,rawNative,true);
           return fromNative}
+        /* 原生空结果落回缓存, 不覆盖已有考试 */
       }catch(e){}}
     return parseExamsRaw(ngCacheRead(EXAMS_KEY))
       ||{rows:[],meta:{}}}
@@ -9368,6 +9472,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
           :'在 App 里同步考试'}}
     applyGlass()}
   function startExamSync(){
+    ensureNativeSchool();
     var fn=ngBridgeFn('startExamSync');
     if(fn){
       try{
@@ -9380,9 +9485,11 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       :'在小满 App 里打开，登录教务后同步考试')}
   function reloadExams(force,detail){
     var parsed=detail!=null?parseExamsRaw(detail):null;
-    if(parsed)ngCacheWrite(EXAMS_KEY,detail,
-      parsed.rows.length>0);
+    if(parsed&&parsed.rows.length)
+      ngCacheWrite(EXAMS_KEY,detail,true);
     else parsed=readExams();
+    if(!parsed.rows.length&&examRows.length){
+      renderExams();return false}
     var sig=JSON.stringify(parsed.rows.map(function(e){
         return [e.course,e.startTs,e.clockLabel,e.location,
           e.seat,e.past]}))
@@ -9391,6 +9498,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     var changed=sig!==examSig;
     examSig=sig;examRows=parsed.rows;examMeta=parsed.meta;
     renderExams();
+    if(changed){try{saveReminders()}catch(e){}}
     if(!force&&changed&&examRows.length)
       showToast('考试安排已同步，共 '+examRows.length+' 门');
     return changed}
@@ -9505,6 +9613,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       +'<button class="primary" id="levelSyncBtn">'
       +'重新同步考级成绩</button>'}
   function startLevelExamSync(){
+    ensureNativeSchool();
     var fn=ngBridgeFn('startLevelExamSync');
     if(fn){
       try{
@@ -9523,6 +9632,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     if(parsed&&parsed.rows.length)
       ngCacheWrite(LEVEL_EXAMS_KEY,detail,true);
     else parsed=readLevelExams();
+    if(!parsed.rows.length&&levelRows.length)return false;
     var sig=JSON.stringify(parsed.rows)
       +'|'+ngText(parsed.meta.syncedAt);
     var changed=sig!==levelSig;
@@ -9540,6 +9650,16 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
   examRemind.addEventListener('click',function(){
     var on=examRemind.getAttribute('aria-checked')!=='true';
     examRemind.setAttribute('aria-checked',String(on));
+    /* 真开关: 落盘到课程提醒设置(按学校), 并入现有
+       scheduleCourseReminders 排期通道, 不是只翻 UI */
+    if(typeof remindState!=='undefined'&&remindState){
+      if(!remindState.exam)remindState.exam={on:true};
+      remindState.exam.on=on;
+      var status=saveReminders();
+      if(on&&status==='no_permission'){
+        showToast('请允许通知权限，否则提醒无法送达');return}
+      if(on&&status==='inexact'){
+        showToast('未开启精确闹钟，提醒可能延迟');return}}
     showToast(on?'考前一天提醒已开启':'考前提醒已关闭')});
   reloadExams(true);
   reloadLevelExams(true);
@@ -9635,9 +9755,23 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
           detail:ngText(x.detail||x.note||x.desc),
           url:url,idx:i}})
       .filter(function(x){return x.start});
+    /* 过滤过期旧通知: 结束超过 120 天的事件不再展示
+       (官网抓回的往年暑假通知就靠这条挡掉); 本学期内
+       刚结束的仍保留置灰。排序: 未结束的寒假/开学优先,
+       其余按日期新到旧。 */
+    var today=startOfDay(new Date());
+    var cutoff=addDays(today,-120);
+    rows=rows.filter(function(x){return x.end>=cutoff});
+    function calPrio(x){
+      if(x.end<today)return 2;
+      if(/寒假|开学|注册|正式上课/.test(x.title)
+         ||x.type==='开学')return 0;
+      return 1}
     rows.sort(function(a,b){
-      if(a.start-b.start)return a.start-b.start;
-      if(a.end-b.end)return a.end-b.end;
+      var pa=calPrio(a),pb=calPrio(b);
+      if(pa!==pb)return pa-pb;
+      if(a.start-b.start)return b.start-a.start;
+      if(a.end-b.end)return b.end-a.end;
       return a.idx-b.idx});
     return rows}
   function parseCalendarRaw(raw){
@@ -9704,7 +9838,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
         :'开学、假期和校运会等事件；在小满 App 里打开'
           +'会自动抓'+scName+'官网通知更新。';
     var hasWinter=calRows.some(function(x){
-      return x.title.indexOf('寒假')>-1});
+      return x.title.indexOf('寒假')>-1&&x.end>=today});
     var html=calRows.map(function(x){
       var past=x.end<today;
       var ongoing=!past&&x.start<=today;
@@ -9748,7 +9882,8 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     /* 聚合放假倒计时: 下一个假期事件 */
     var next=null;
     calRows.forEach(function(x){
-      if(!next&&x.type==='假期'&&x.end>=today)next=x});
+      if(x.type==='假期'&&x.end>=today
+         &&(!next||x.start<next.start))next=x});
     var hBig=document.getElementById('holidayWidgetBig');
     var hSub=document.getElementById('holidayWidgetSub');
     if(hBig&&hSub){
@@ -9769,6 +9904,8 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     applyGlass()}
   function reloadCalendar(){
     var parsed=readCalendar();
+    if(!parsed&&calFromNative&&calRows.length){
+      renderCalendar();return false}
     calFromNative=!!parsed;
     if(!parsed)parsed={rows:schoolId==='gdut'
       ?normCalEvents(CAL_SEED):[],meta:{}};
@@ -10095,6 +10232,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
         if(!wasCopy&&!c.custom)c.modified=true;
         courseCopyFrom=null;courseEditing=false;
         saveCustomCourses();
+        if(!c.custom)saveCourseOverride(c);
         refreshCourseViews();rerenderCourseSheet();
         showToast(wasCopy?'已复制：'+name:'已保存：'+name)});
       return}
@@ -10104,6 +10242,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       if(!c.notes)c.notes={};
       c.notes[courseNoteKey()]=note.value;
       if(c.custom)saveCustomCourses();
+      else saveCourseOverride(c);
       status.textContent=courseNoteStatus(c)});
     document.querySelectorAll('[data-note-scope]').forEach(function(b){
       b.addEventListener('click',function(){
@@ -10140,6 +10279,7 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
       if(idx>-1)courses.splice(idx,1);
       courseDeleteArmed=false;
       saveCustomCourses();
+      if(!c.custom)saveCourseOverride(c,true);
       refreshCourseViews();closeSheet();
       showToast('已删除'+c.name);
       selectedCourse=null})}
@@ -10865,8 +11005,12 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     document.querySelectorAll('[data-school-sheet]').forEach(function(b){
       b.addEventListener('click',function(){
         if(b.dataset.schoolSheet===schoolId){
-          pickSchool(schoolId);
-          showToast('当前学校：'+school().name);return}
+          /* 已选学校再点它 = 直接登录, 不再弹先选学校 */
+          closeSheet();
+          if(startAppLogin())
+            showToast('请登录教务系统，同步完成后自动解锁');
+          else showToast('当前学校：'+school().name);
+          return}
         pickSchool(b.dataset.schoolSheet)})})}
   function bindElectricSheet(){
     var campus='yuntang',building=null,room=null;
@@ -11473,7 +11617,9 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     var examRemindEl=document.getElementById('examRemind');
     var weekendEl=document.getElementById('weekendSwitch');
     var hasSession=!!importedMeta||memos.length>0||!!avatarData
-      ||gradeRows.length>0||feedbacks.length>0
+      ||gradeRows.length>0
+      ||(typeof feedbackFiles!=='undefined'
+         &&feedbackFiles.length>0)
       ||startPage!=='page-home'
       ||courses.some(function(c){
           return c.custom||(c.notes&&Object.keys(c.notes).some(
@@ -11490,9 +11636,27 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     /* APK: clear the native timetable/settings copy even when the
        web side is already default, or it would sync straight back */
     try{
-      if(window.AndroidImport&&AndroidImport.clearImportedData)
-        AndroidImport.clearImportedData();
+      if(window.AndroidImport){
+        /* 原生若提供全量清理(热更新包/闹钟/缓存)优先用它;
+           没有就逐个清 JS 能触到的: 导入数据、反馈附件、
+           已排课程/考试提醒(空列表取消)、番茄钟。
+           热更新包本身 JS 无桥可删, 待原生 clearAllNativeData。 */
+        if(typeof AndroidImport.clearAllNativeData==='function')
+          AndroidImport.clearAllNativeData();
+        else{
+          if(AndroidImport.clearImportedData)
+            AndroidImport.clearImportedData();
+          try{if(typeof AndroidImport.clearFeedbackFiles
+                 ==='function')
+            AndroidImport.clearFeedbackFiles()}catch(e2){}
+          try{if(typeof AndroidImport.scheduleCourseReminders
+                 ==='function')
+            AndroidImport.scheduleCourseReminders('[]')}catch(e2){}
+          try{if(typeof AndroidImport.cancelPomodoro
+                 ==='function')
+            AndroidImport.cancelPomodoro()}catch(e2){}}}
     }catch(e){}
+    try{window.sessionStorage.clear()}catch(e){}
     keys.forEach(function(key){
       try{window.localStorage.removeItem(key)}catch(e){}});
     if(!hasStored&&!hasSession){
@@ -12821,6 +12985,13 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
   if(remindState.eve&&!remindState.before)
     remindState.before={on:!!remindState.eve.on,lead:15};
   delete remindState.eve;
+  if(!remindState.exam
+     ||typeof remindState.exam.on!=='boolean')
+    remindState.exam={on:true};
+  (function(){
+    var el=document.getElementById('examRemind');
+    if(el)el.setAttribute('aria-checked',
+      String(remindState.exam.on))})();
   remindDefs.forEach(function(d){
     if(!remindState[d.id])remindState[d.id]={on:d.defOn,time:d.defTime};
     if(d.lead){
@@ -12893,10 +13064,45 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
         if(eat>now)list.push({at:eat,
           title:'晚课提醒',text:eve.map(line).join('；')})}
     }
-    return list.filter(function(x){return x.at>now})
-      .sort(function(a,b){return a.at-b.at}).slice(0,120)}
+    /* 考前一天提醒: 考试前一天 20:00, 并入同一排期通道;
+       已过 20:00 但明天就考的, 补发一次(去重同课程提醒) */
+    if(remindState.exam&&remindState.exam.on
+       &&typeof examRows!=='undefined'&&examRows){
+      examRows.forEach(function(e){
+        if(!e.date||e.past)return;
+        var atTs=addDays(startOfDay(e.date),-1).getTime()
+          +20*3600000;
+        if(atTs<=now){
+          var dleft=Math.round(
+            (startOfDay(e.date)-startOfDay(new Date()))/86400000);
+          if(dleft!==1)return;
+          atTs=catchUp('exam:'+schoolId+':'+e.course,
+            startOfDay(new Date()),e.date.getTime()+86400000);
+          if(!atTs)return}
+        var where=[e.clockLabel,e.location,e.seat]
+          .filter(Boolean).join(' · ');
+        list.push({at:atTs,title:'考前一天提醒',
+          text:'明天考试：'+e.course
+            +(where?'（'+where+'）':'')+'，请提前准备。'})})}
+    var sorted=list.filter(function(x){return x.at>now})
+      .sort(function(a,b){return a.at-b.at});
+    /* 考试提醒不被 30 天课程提醒挤出排期上限 */
+    var examItems=sorted.filter(function(x){
+      return x.title==='考前一天提醒'});
+    if(examItems.length&&sorted.length>120){
+      var rest=sorted.filter(function(x){
+        return x.title!=='考前一天提醒'})
+        .slice(0,Math.max(0,120-examItems.length));
+      sorted=rest.concat(examItems)
+        .sort(function(a,b){return a.at-b.at})}
+    return sorted.slice(0,120)}
   function saveReminders(){
-    if(!remindState)remindState={};
+    if(typeof remindDefs==='undefined'||!remindDefs
+       ||typeof remindState==='undefined'||!remindState)
+      return '';
+    if(!remindState.exam
+       ||typeof remindState.exam.on!=='boolean')
+      remindState.exam={on:true};
     remindDefs.forEach(function(d){
       if(!remindState[d.id])remindState[d.id]={on:d.defOn,time:d.defTime}});
     try{window.localStorage.setItem(REMIND_KEY,
@@ -13219,14 +13425,33 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     localSettings=JSON.parse(window.localStorage.getItem(
       'nigang-campus:settings')||'null');
     /* native (SharedPreferences) wins for settings generally, but
-       merge both so a field only one side has is not lost */
+       merge both so a field only one side has is not lost.
+       mode/glassLevel 有专用键(theme-mode-v3 / liquid-glass,
+       每次点选都写), 合并的旧 JSON 不能覆盖专用键的新值,
+       与 accent/font 的专用键优先保持一致。 */
+    var dedicatedMode=null,dedicatedGlass=null;
+    try{
+      var dm=window.localStorage.getItem(THEME_KEY);
+      if(dm==='auto'||dm==='light'||dm==='dark')dedicatedMode=dm;
+      var dg=window.localStorage.getItem(GLASS_KEY);
+      if(dg==='1')dedicatedGlass='liquid';
+      else if(dg==='0')dedicatedGlass='frosted';
+    }catch(e){}
+    var settingEnums={mode:['auto','light','dark'],
+      dock:['float','fixed'],anim:['slide','fade'],
+      glassLevel:['liquid','frosted'],
+      font:['default','rounded','serif']};
     [localSettings,nativeSettings].forEach(function(savedSettings){
       if(savedSettings&&typeof savedSettings==='object'){
-        ['mode','dock','anim','glassLevel','font'].forEach(
-          function(k){if(typeof savedSettings[k]==='string')
+        Object.keys(settingEnums).forEach(function(k){
+          if(settingEnums[k].indexOf(savedSettings[k])>-1)
             settings[k]=savedSettings[k]});
-        if(isFinite(Number(savedSettings.text)))
-          settings.text=Number(savedSettings.text)}});
+        var txt=Number(savedSettings.text);
+        if(savedSettings.text!=null&&isFinite(txt)
+           &&txt>=85&&txt<=120)
+          settings.text=txt}});
+    if(dedicatedMode)settings.mode=dedicatedMode;
+    if(dedicatedGlass)settings.glassLevel=dedicatedGlass;
     /* 主题色启动优先读已保存的: dedicated key (written on every
        pick) > native settings > local settings > default 青绿 */
     var savedAccent=validAccent(
