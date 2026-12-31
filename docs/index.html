@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="xiaoman-ui-version" content="202612311255" />
+<meta name="xiaoman-ui-version" content="202612311301" />
 <meta name="xiaoman-min-native" content="102" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
@@ -10777,11 +10777,10 @@ document.body.classList.add('glass-frosted')}}catch(e){}</script>
     faq:{title:'常见问题',body:function(){return items([
       ['数据是真的吗？','导入的课表为教务系统整学期课表，保存在本机；未导入时课表为空，聚合下一节课和今日课表显示暂无课表。天气按所选学校固定坐标查询 Open-Meteo，无需定位，每半小时更新一次，未获取时显示暂未获取，使用上次读数时标注「缓存」。备忘便签和手动待办保存在本机，意见反馈提交后发送、不在本机留存。成绩、考试安排和考级成绩在登录教务系统同步后显示，未同步时为空。空教室按校区、楼栋和日期显示时段使用情况，通知来自所选学校官网公开栏目，学期校历登录教务系统后显示。网页版可使用选学校、待办、便签、番茄钟、手动加课、课程提醒设置和外观设置；教务登录导入、空教室实时查询、宿舍电量和系统通知为应用内功能。'],
     ]);}},
-    about:{title:'关于我们',body:function(){return items([
+    about:{title:'关于我们',body:function(){var rows=[
       ['小满','校园聚合APP。'],
-      ['版本',(function(){try{if(window.AndroidImport&&AndroidImport.getVersionName)return 'v'+AndroidImport.getVersionName()}catch(e){}return 'v1.0.6'})()],
-      ['界面版本',(function(){var m=document.querySelector('meta[name="xiaoman-ui-version"]');return m?m.content:'内置版'})()]
-    ])+'<div class="opt-card glass" style="margin-top:12px">'
+      ['版本',(function(){try{if(window.AndroidImport&&AndroidImport.getVersionName)return 'v'+AndroidImport.getVersionName()}catch(e){}return 'v1.0.6'})()]
+    ];var isTest=false;try{isTest=!!(window.AndroidImport&&AndroidImport.isTestBuild&&AndroidImport.isTestBuild())}catch(e){}if(isTest){var m=document.querySelector('meta[name="xiaoman-ui-version"]');rows.push(['界面版本',m?m.content:'内置版'])}return items(rows)+'<div class="opt-card glass" style="margin-top:12px">'
       +'<button type="button" class="switch-row glass-switch-row"'
       +' id="autoUpdateSwitch" role="switch" aria-checked="'
       +(autoUpdateEnabled()?'true':'false')+'">'
